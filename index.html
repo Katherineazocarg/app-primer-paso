@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Primer Paso</title>
+<style>
+:root{
+  --bg:#1A1625;--bg2:#231E30;--surface:#2D2640;--surface2:#382F50;--border:#3D3558;
+  --text:#F0EAF8;--text2:#A99BBF;
+  --accent:#FF6B9D;--accent2:#C084FC;--gold:#FFD166;--green:#06D6A0;--orange:#FF9F43;--blue:#4CC9F0;--red:#FF4757;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+  --glow-accent:0 0 20px rgba(255,107,157,0.3);--glow-gold:0 0 20px rgba(255,209,102,0.3);--glow-green:0 0 20px rgba(6,214,160,0.3);
+  --r-lg:22px;--r-md:14px;--r-sm:10px;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
+h1,h2,h3{font-weight:800;letter-spacing:-0.3px;}
+[hidden]{display:none!important;}
+#app{width:100%;max-width:none;margin:0;padding:16px max(12px,env(safe-area-inset-left)) 140px max(12px,env(safe-area-inset-right));min-height:100dvh;box-sizing:border-box;}
+@media(min-width:700px){#app{max-width:760px;margin:0 auto;padding-left:24px;padding-right:24px;}}
+@media(min-width:1000px){#app{max-width:860px;}}
+@media(max-width:340px){#app{padding-left:10px;padding-right:10px;}.brand{font-size:18px;}.card-step{font-size:17px!important;}}
+* { -webkit-text-size-adjust:100%; }
+.modal{max-width:min(520px,100vw);}
+.timer-card,.unlock-card{max-width:min(320px,90vw);}
+
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px;gap:8px;}
+.logo{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.top-stats{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:5px;white-space:nowrap;}
+
+.xp-wrap{margin-bottom:16px;}
+.xp-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.xp-level{font-size:13px;font-weight:800;color:var(--gold);}
+.xp-nums{font-size:11px;color:var(--text2);}
+.xp-track{height:8px;background:var(--surface);border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold));transition:width 0.6s cubic-bezier(.2,.8,.3,1.1);}
+
+/* Priority sections */
+.priority-section{margin-bottom:6px;}
+.priority-header{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:8px 4px 4px;display:flex;align-items:center;gap:6px;}
+.ph-urgent{color:var(--red);}
+.ph-priority{color:var(--orange);}
+.ph-important{color:var(--accent2);}
+
+/* Deadline alert */
+.dl-alert{background:linear-gradient(135deg,#FF6B9D22,#C084FC22);border:1px solid var(--accent);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:pulse-border 2s ease-in-out infinite;}
+.dl-alert:not(.open){display:none;}
+@keyframes pulse-border{0%,100%{border-color:var(--accent);}50%{border-color:var(--accent2);}}
+.dl-alert span{font-weight:700;font-size:13px;}
+.da-acts{display:flex;gap:6px;flex-shrink:0;}
+
+/* Encouragement banner (for missed deadlines) */
+.encourage{background:linear-gradient(135deg,var(--blue),var(--accent2));border-radius:var(--r-md);padding:14px 16px;margin-bottom:14px;font-weight:700;font-size:13.5px;text-align:center;color:#fff;animation:bounce-in .3s ease-out;}
+.encourage:not(.open){display:none;}
+
+/* Focus card */
+.focus{margin-bottom:20px;}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:26px 22px 28px;position:relative;overflow:hidden;box-shadow:var(--shadow);animation:card-in 0.4s ease-out;}
+@keyframes card-in{0%{transform:translateY(12px) scale(0.97);opacity:0;}100%{transform:translateY(0) scale(1);opacity:1;}}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold),var(--green));}
+.card-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);margin-bottom:6px;}
+.card-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;margin-right:4px;}
+.badge-overdue,.badge-today{background:rgba(255,71,87,0.2);color:var(--red);}
+.badge-soon{background:rgba(255,159,67,0.2);color:var(--orange);}
+.badge-normal{background:var(--surface2);color:var(--text2);}
+.badge-urgente{background:rgba(255,71,87,0.15);color:var(--red);border:1px solid var(--red);}
+.badge-prioritario{background:rgba(255,159,67,0.15);color:var(--orange);border:1px solid var(--orange);}
+.badge-importante{background:rgba(192,132,252,0.15);color:var(--accent2);border:1px solid var(--accent2);}
+.card-step{font-size:22px;font-weight:800;line-height:1.35;margin-bottom:4px;text-align:left;}
+.card-hint{font-size:12.5px;color:var(--orange);background:rgba(255,159,67,0.1);border-radius:var(--r-sm);padding:7px 11px;margin-top:10px;}
+.card-hint:not(.show){display:none;}
+.card-recur{font-size:11.5px;color:var(--blue);margin-top:6px;}
+.card-recur:not(.show){display:none;}
+
+/* Task progress bar */
+.task-progress{margin-top:12px;}
+.tp-header{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px;}
+.tp-track{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;}
+.tp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--blue));transition:width 0.5s ease;}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.btn{border-radius:999px;padding:12px 16px;font-weight:800;font-size:13.5px;transition:transform .1s,box-shadow .1s;}
+.btn:active{transform:scale(0.95);}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--glow-accent);}
+.btn-green{background:var(--green);color:#1A1625;box-shadow:var(--glow-green);}
+.btn-gold{background:var(--gold);color:#1A1625;box-shadow:var(--glow-gold);}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-outline{background:transparent;border:1.5px dashed var(--border);color:var(--text2);width:100%;padding:11px;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-sm{padding:8px 12px;font-size:12.5px;}
+.link-btn{display:inline-block;background:none;border:none;color:var(--text2);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:2px;margin-top:12px;}
+
+/* Ask panel */
+.ask-panel{margin-top:10px;display:none;flex-direction:column;gap:9px;}
+.ask-panel.show{display:flex;}
+.input{width:100%;padding:11px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);font-size:14px;font-family:inherit;background:var(--bg2);color:var(--text);}
+.input:focus{border-color:var(--accent2);}
+.assist-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.assist-status{font-size:12px;color:var(--text2);}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* Tray */
+.tray{margin-top:10px;}
+.tray-toggle{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;color:var(--text);}
+.tray-list{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+.tray-list:not(.show){display:none;}
+.ti{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:11px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.ti.focused{border-color:var(--accent2);}
+.ti-main{min-width:0;flex:1;}
+.ti-main.clickable{cursor:pointer;}
+.ti-main.clickable:active{opacity:0.7;}
+.ti-title{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ti-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.ti-acts{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;max-width:120px;justify-content:flex-end;}
+.ib{background:var(--surface2);border:1px solid var(--border);border-radius:999px;width:30px;height:30px;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text2);}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(10,8,18,0.7);display:flex;align-items:flex-end;justify-content:center;z-index:200;}
+.modal-bg:not(.open){display:none;}
+.modal{background:var(--bg2);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:24px 20px 28px;max-height:85vh;overflow-y:auto;animation:slideup .2s ease-out;}
+@keyframes slideup{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal h2{font-size:19px;margin-bottom:4px;}
+.modal .sub{color:var(--text2);font-size:13.5px;margin-bottom:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-weight:800;font-size:12.5px;margin-bottom:6px;color:var(--text2);}
+.pill-group{display:flex;gap:7px;flex-wrap:wrap;}
+.pill{border:1.5px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--text2);}
+.pill.active{border-color:var(--accent);color:var(--accent);background:rgba(255,107,157,0.12);}
+.modal-actions{display:flex;gap:8px;margin-top:6px;}
+.modal-actions .btn{flex:1;text-align:center;}
+.steps-list{display:flex;flex-direction:column;gap:5px;margin-top:5px;}
+.sl-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;}
+.sl-item.done{opacity:0.45;}
+.sl-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
+.sl-sub-wrap{display:flex;flex-direction:column;gap:4px;margin:2px 0 2px 26px;}
+.sl-sub-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;}
+.sl-sub-item.done{opacity:0.45;}
+.sl-sub-form{display:flex;gap:6px;margin:2px 0 4px 26px;}
+.sl-sub-form input{flex:1;padding:6px 9px;border-radius:var(--r-sm);border:1.5px solid var(--border);font-size:12px;background:var(--bg2);color:var(--text);}
+.sl-add-sub{background:none;border:none;color:var(--blue);font-size:12px;padding:2px 5px;flex-shrink:0;}
+.sl-del{background:none;border:none;color:var(--text2);font-size:13px;padding:2px 5px;flex-shrink:0;}
+.steps-note{font-size:12px;color:var(--text2);padding:3px 2px;}
+
+/* Timer */
+.timer-bg{position:fixed;inset:0;background:rgba(10,8,18,0.85);z-index:220;display:flex;align-items:center;justify-content:center;padding:20px;}
+.timer-bg:not(.open){display:none;}
+.timer-card{background:var(--surface);border-radius:var(--r-lg);padding:30px 24px;text-align:center;max-width:340px;width:100%;box-shadow:var(--shadow);}
+.timer-num{font-size:52px;font-weight:900;margin:10px 0;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.timer-msg{color:var(--text2);font-size:13px;min-height:18px;margin-bottom:8px;}
+.timer-progress{margin:12px 0;}
+.timer-track{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;}
+.timer-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width 1s linear;}
+.timer-bonus{font-size:12px;color:var(--gold);margin-top:8px;font-weight:700;}
+.timer-bonus:not(.show){display:none;}
+.timer-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+.timer-btns .btn{min-width:80px;}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:14px 20px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,0.4);z-index:260;opacity:0;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.gold{background:linear-gradient(135deg,var(--gold),var(--orange));color:#1A1625;}
+.toast.mega{background:linear-gradient(135deg,var(--green),var(--blue),var(--accent2),var(--accent));background-size:300% 100%;animation:rainbow 1.5s linear infinite;font-size:16px;padding:18px 26px;}
+@keyframes rainbow{0%{background-position:0% 50%;}100%{background-position:300% 50%;}}
+
+/* Confetti */
+.confetti{position:fixed;top:-20px;pointer-events:none;z-index:9999;}
+.confetti-sq{width:8px;height:14px;border-radius:2px;}
+.confetti-circle{width:10px;height:10px;border-radius:50%;}
+.confetti-star{width:12px;height:12px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+@media(prefers-reduced-motion:no-preference){.confetti{animation:cfall var(--dur,1.6s) ease-in forwards;}}
+@keyframes cfall{0%{transform:translateY(-10vh) rotate(0);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* Idle */
+.idle{position:fixed;left:14px;right:14px;bottom:14px;max-width:500px;margin:0 auto;background:linear-gradient(135deg,var(--accent2),var(--blue));color:#fff;border-radius:var(--r-md);padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:150;animation:bounce-in .3s ease-out;}
+.idle:not(.open){display:none;}
+@keyframes bounce-in{0%{transform:translateY(16px);opacity:0;}100%{transform:translateY(0);opacity:1;}}
+.idle span{font-weight:700;font-size:13px;}
+.idle-acts{display:flex;gap:6px;flex-shrink:0;}
+.idle-acts button{border:none;border-radius:999px;padding:7px 11px;font-weight:800;font-size:12px;}
+.idle-snz{background:rgba(255,255,255,0.2);color:#fff;}
+.idle-go{background:#fff;color:var(--bg);}
+
+.empty{background:var(--surface);border:1.5px dashed var(--border);border-radius:var(--r-lg);padding:40px 20px;text-align:center;margin-top:10px;}
+.empty p{color:var(--text2);margin-bottom:16px;font-size:14px;}
+
+.footnote{text-align:center;color:var(--text2);font-size:11px;margin-top:26px;line-height:1.5;opacity:0.7;}
+@media(prefers-reduced-motion:reduce){.card,.idle,.dl-alert,.modal,.encourage{animation:none!important;}.xp-fill,.tp-fill,.timer-fill{transition:none!important;}}
+
+/* Pet display */
+.pet-area{text-align:center;margin-bottom:16px;position:relative;}
+.pet-bubble{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px 14px;display:inline-block;position:relative;box-shadow:var(--shadow);}
+.pet-sprite{font-size:48px;line-height:1;transition:transform 0.3s ease;display:block;}
+.pet-sprite.bounce{animation:pet-bounce 0.5s ease;}
+@keyframes pet-bounce{0%,100%{transform:translateY(0);}30%{transform:translateY(-12px);}50%{transform:translateY(-6px);}70%{transform:translateY(-10px);}}
+.pet-sprite.wiggle{animation:pet-wiggle 0.6s ease;}
+@keyframes pet-wiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-12deg);}50%{transform:rotate(12deg);}75%{transform:rotate(-8deg);}}
+.pet-sprite.sleep{animation:pet-sleep 3s ease-in-out infinite;}
+@keyframes pet-sleep{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
+.pet-name{font-size:12px;font-weight:800;color:var(--text);margin-top:4px;text-shadow:0 1px 3px rgba(0,0,0,0.5);letter-spacing:0.2px;}
+.pet-mood{font-size:11px;color:var(--text2);margin-top:2px;min-height:16px;}
+.pet-stage{font-size:10px;color:var(--gold);margin-top:2px;font-weight:700;}
+.pet-hearts{position:absolute;top:-8px;right:-8px;font-size:16px;animation:hearts-float 1.5s ease-out forwards;pointer-events:none;}
+@keyframes hearts-float{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-30px);}}
+
+/* Pet selection modal */
+.pet-select-grid{display:flex;gap:14px;justify-content:center;margin:20px 0;}
+.pet-option{background:var(--surface);border:2px solid var(--border);border-radius:var(--r-lg);padding:20px 24px;text-align:center;cursor:pointer;transition:border-color 0.2s,transform 0.2s;}
+.pet-option:hover,.pet-option:focus{border-color:var(--accent);transform:scale(1.05);}
+.pet-option .po-emoji{font-size:56px;display:block;margin-bottom:8px;}
+.pet-option .po-label{font-weight:800;font-size:14px;}
+
+
+/* Duration badge */
+.dur-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(76,201,240,0.15);color:var(--blue);border:1px solid rgba(76,201,240,0.3);margin-right:4px;}
+.badge-skipped{background:var(--surface2);color:var(--text2);border:1px dashed var(--border);}
+.amount-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,209,102,0.12);color:var(--gold);border:1px solid rgba(255,209,102,0.3);margin-right:4px;}
+.storage-warning{position:fixed;left:14px;right:14px;top:14px;max-width:500px;margin:0 auto;background:var(--red);color:#fff;border-radius:var(--r-md);padding:12px 16px;font-size:12.5px;font-weight:700;line-height:1.4;box-shadow:0 8px 24px rgba(255,71,87,0.4);z-index:300;text-align:center;}
+.storage-warning:not(.open){display:none;}
+
+/* History / Calendar */
+.history-section{margin-top:20px;}
+.history-toggle{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;color:var(--text);}
+.history-panel{margin-top:8px;display:none;flex-direction:column;gap:6px;}
+.history-panel.show{display:flex;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.cal-nav button{background:var(--surface2);border:1px solid var(--border);border-radius:999px;width:32px;height:32px;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.cal-nav .cal-title{font-weight:800;font-size:14px;color:var(--text);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-header{font-size:10px;font-weight:800;color:var(--text2);text-align:center;padding:4px 0;}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-sm);font-size:12px;font-weight:700;position:relative;cursor:default;background:var(--surface);border:1px solid transparent;}
+.cal-day.empty{background:transparent;}
+.cal-day.today{border-color:var(--accent2);}
+.cal-day.has-tasks{background:rgba(6,214,160,0.15);border-color:var(--green);}
+.cal-day.has-tasks .cal-dots{display:flex;gap:2px;margin-top:1px;}
+.cal-dot{width:4px;height:4px;border-radius:50%;background:var(--green);}
+.cal-day-num{font-size:11px;}
+.day-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;margin-top:6px;}
+.day-detail h3{font-size:13px;margin-bottom:6px;}
+.dd-item{font-size:12px;color:var(--text2);padding:3px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.dd-item:last-child{border-bottom:none;}
+.dd-item .dd-name{color:var(--text);font-weight:700;}
+.dd-item .dd-meta{font-size:11px;color:var(--text2);}
+.cal-stats{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;margin-top:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.cal-stat{text-align:center;}
+.cal-stat-num{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cal-stat-label{font-size:10px;color:var(--text2);font-weight:700;}
+
+
+/* Theme: Verde */
+[data-theme="green"]{
+  --accent:#06D6A0;--accent2:#00C49A;--gold:#A8E06C;--green:#06D6A0;--orange:#7BCC70;--blue:#38E8C6;--red:#FF6B6B;
+  --glow-accent:0 0 20px rgba(6,214,160,0.3);--glow-gold:0 0 20px rgba(168,224,108,0.3);--glow-green:0 0 20px rgba(6,214,160,0.3);
+}
+[data-theme="green"] .logo{background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;}
+[data-theme="green"] .toast{background:linear-gradient(135deg,var(--accent),var(--blue));}
+[data-theme="green"] .toast.mega{background:linear-gradient(135deg,var(--green),var(--blue),var(--gold),var(--accent));background-size:300% 100%;}
+[data-theme="green"] .btn-accent{background:linear-gradient(135deg,var(--accent),var(--blue));}
+[data-theme="green"] .pill.active{border-color:var(--accent);color:var(--accent);background:rgba(6,214,160,0.12);}
+[data-theme="green"] .card::before{background:linear-gradient(90deg,var(--accent),var(--gold),var(--blue),var(--green));}
+[data-theme="green"] .xp-fill{background:linear-gradient(90deg,var(--accent),var(--gold),var(--blue));}
+[data-theme="green"] .idle{background:linear-gradient(135deg,var(--accent),var(--blue));}
+
+/* Theme: Azul */
+[data-theme="blue"]{
+  --accent:#4CC9F0;--accent2:#7B8CDE;--gold:#A0C4FF;--green:#56CFE1;--orange:#64DFDF;--blue:#4CC9F0;--red:#FF6B9D;
+  --glow-accent:0 0 20px rgba(76,201,240,0.3);--glow-gold:0 0 20px rgba(160,196,255,0.3);--glow-green:0 0 20px rgba(86,207,225,0.3);
+}
+[data-theme="blue"] .logo{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;}
+[data-theme="blue"] .toast{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+[data-theme="blue"] .toast.mega{background:linear-gradient(135deg,var(--blue),var(--accent2),var(--gold),var(--accent));background-size:300% 100%;}
+[data-theme="blue"] .btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+[data-theme="blue"] .pill.active{border-color:var(--accent);color:var(--accent);background:rgba(76,201,240,0.12);}
+[data-theme="blue"] .card::before{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold),var(--blue));}
+[data-theme="blue"] .xp-fill{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold));}
+[data-theme="blue"] .idle{background:linear-gradient(135deg,var(--accent2),var(--accent));}
+
+/* Theme picker */
+.theme-picker{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
+.theme-btn{width:36px;height:36px;border-radius:50%;border:3px solid var(--border);cursor:pointer;transition:transform 0.15s,border-color 0.15s;background:conic-gradient(var(--c1) 0% 50%,var(--c2) 50% 100%);}
+.theme-btn:hover,.theme-btn:focus{transform:scale(1.15);}
+.theme-btn.active{border-color:var(--text);box-shadow:0 0 12px rgba(255,255,255,0.2);}
+.theme-btn[data-th="default"]{--c1:#FF6B9D;--c2:#C084FC;}
+.theme-btn[data-th="green"]{--c1:#06D6A0;--c2:#A8E06C;}
+.theme-btn[data-th="blue"]{--c1:#4CC9F0;--c2:#7B8CDE;}
+
+
+/* Voice button */
+.voice-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:50%;width:48px;height:48px;font-size:22px;color:#fff;position:fixed;right:16px;bottom:80px;z-index:140;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:transform 0.15s;}
+.voice-btn:active{transform:scale(0.9);}
+.voice-btn.recording{animation:voice-pulse 1s ease-in-out infinite;background:var(--red);}
+@keyframes voice-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,0.5);}50%{box-shadow:0 0 0 14px rgba(255,71,87,0);}}
+.voice-status{position:fixed;right:16px;bottom:134px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;color:var(--text2);z-index:140;max-width:200px;text-align:center;box-shadow:var(--shadow);}
+.voice-status:not(.show){display:none;}
+
+/* Full-body pet */
+.pet-body{position:relative;display:inline-block;width:120px;height:120px;margin:0 auto;}
+.pet-main{font-size:64px;line-height:1;position:static;transform:none;transition:transform 0.3s;z-index:2;}
+.pet-accessory{position:absolute;font-size:28px;z-index:3;pointer-events:none;}
+.pet-acc-head{top:-10px;left:50%;transform:translateX(-50%);font-size:30px;}
+.pet-acc-body{bottom:12px;right:-8px;font-size:24px;}
+.pet-speech{position:absolute;top:-28px;right:-20px;background:var(--surface2);border:1px solid var(--border);border-radius:12px 12px 12px 0;padding:4px 10px;font-size:13px;font-weight:800;color:var(--accent);z-index:4;white-space:nowrap;opacity:0;transition:opacity 0.2s;pointer-events:none;}
+.pet-speech.show{opacity:1;animation:speech-pop 0.3s ease-out;}
+@keyframes speech-pop{0%{transform:scale(0.5);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+/* Pet tricks */
+
+/* Expressive pet tricks */
+.pet-main.trick-stretch{animation:trick-stretch 1.5s ease;}
+@keyframes trick-stretch{0%,100%{transform:scaleX(1) scaleY(1);}20%{transform:scaleX(1.4) scaleY(0.7);}50%{transform:scaleX(1.5) scaleY(0.65);}80%{transform:scaleX(1.1) scaleY(0.9);}}
+.pet-main.trick-sleep{animation:trick-sleep 2.5s ease;}
+@keyframes trick-sleep{0%{transform:rotate(0);opacity:1;}20%{transform:rotate(15deg) translateY(10px);opacity:0.7;}70%{transform:rotate(15deg) translateY(10px);opacity:0.6;}100%{transform:rotate(0);opacity:1;}}
+.pet-main.trick-standup{animation:trick-standup 1.4s ease;}
+@keyframes trick-standup{0%,100%{transform:scaleY(1) translateY(0);}25%{transform:scaleY(1.35) translateY(-18px);}60%{transform:scaleY(1.35) translateY(-18px);}85%{transform:scaleY(1.1) translateY(-5px);}}
+.pet-main.trick-roll{animation:trick-roll 1.2s ease-in-out;}
+@keyframes trick-roll{0%{transform:rotate(0) translateX(0);}50%{transform:rotate(360deg) translateX(30px);}100%{transform:rotate(720deg) translateX(0);}}
+.pet-main.trick-dead{animation:trick-dead 2s ease;}
+@keyframes trick-dead{0%{transform:rotate(0);opacity:1;}20%{transform:rotate(90deg) translateX(10px);opacity:0.5;}65%{transform:rotate(90deg) translateX(10px);opacity:0.5;}85%{transform:rotate(45deg);opacity:0.8;}100%{transform:rotate(0);opacity:1;}}
+.pet-main.trick-shake{animation:trick-shake 0.8s ease;}
+@keyframes trick-shake{0%,100%{transform:translateX(0);}15%{transform:translateX(-12px) rotate(-5deg);}30%{transform:translateX(10px) rotate(4deg);}45%{transform:translateX(-8px) rotate(-3deg);}60%{transform:translateX(6px) rotate(2deg);}75%{transform:translateX(-3px);}}
+.pet-main.trick-grow{animation:trick-grow 1.2s ease;}
+@keyframes trick-grow{0%,100%{transform:scale(1);}40%{transform:scale(1.4);}60%{transform:scale(1.35);}80%{transform:scale(1.05);}}
+.pet-main.trick-shrink{animation:trick-shrink 1s ease;}
+@keyframes trick-shrink{0%,100%{transform:scale(1);}30%{transform:scale(0.4);}60%{transform:scale(0.45);}80%{transform:scale(0.9);}}
+.pet-main.trick-wobble{animation:trick-wobble 1s ease;}
+@keyframes trick-wobble{0%,100%{transform:rotate(0);}20%{transform:rotate(-20deg);}40%{transform:rotate(18deg);}60%{transform:rotate(-12deg);}80%{transform:rotate(6deg);}}
+.pet-main.trick-float{animation:trick-float 1.8s ease;}
+@keyframes trick-float{0%,100%{transform:translateY(0);filter:drop-shadow(0 6px 10px rgba(0,0,0,0.35));}40%{transform:translateY(-35px);filter:drop-shadow(0 30px 15px rgba(0,0,0,0.15));}70%{transform:translateY(-30px);filter:drop-shadow(0 28px 14px rgba(0,0,0,0.15));}}
+.pet-main.trick-headbang{animation:trick-headbang 0.8s ease;}
+@keyframes trick-headbang{0%,100%{transform:rotate(0);}12%{transform:rotate(-15deg) translateY(5px);}25%{transform:rotate(0);}37%{transform:rotate(-15deg) translateY(5px);}50%{transform:rotate(0);}62%{transform:rotate(-15deg) translateY(5px);}75%{transform:rotate(0);}}
+.pet-main.trick-peek{animation:trick-peek 1.5s ease;}
+@keyframes trick-peek{0%,100%{transform:translateY(0) translateX(0);}20%{transform:translateY(20px);}40%{transform:translateY(20px) translateX(-15px);}60%{transform:translateY(20px) translateX(15px);}80%{transform:translateY(10px);}}
+.pet-main.trick-wink{animation:trick-wink 1s ease;}
+@keyframes trick-wink{0%,100%{transform:scaleX(1);}25%{transform:scaleX(0.85);}35%{transform:scaleX(1);}50%{transform:scaleX(0.85);}60%{transform:scaleX(1);}}
+
+/* Zzz for sleeping */
+.pet-zzz{position:absolute;top:-10px;left:-10px;font-size:18px;opacity:0;z-index:5;pointer-events:none;}
+.pet-zzz.show{animation:zzz-float 2.5s ease-out forwards;}
+@keyframes zzz-float{0%{opacity:0;transform:translateY(0) scale(0.5);}20%{opacity:1;transform:translateY(-10px) scale(1);}80%{opacity:0.6;transform:translateY(-35px) scale(1.2);}100%{opacity:0;transform:translateY(-50px) scale(1.3);}}
+
+/* Action label */
+.pet-action-label{position:absolute;top:-35px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;white-space:nowrap;opacity:0;z-index:5;pointer-events:none;}
+.pet-action-label.show{animation:label-pop 2s ease-out forwards;}
+@keyframes label-pop{0%{opacity:0;transform:translateX(-50%) translateY(5px) scale(0.8);}15%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}75%{opacity:1;transform:translateX(-50%) translateY(0);}100%{opacity:0;transform:translateX(-50%) translateY(-10px);}}
+
+.pet-main.trick-sit{animation:trick-sit 1.2s ease;}
+@keyframes trick-sit{0%,100%{transform:translateY(0);}30%,60%{transform:translateY(14%) scaleY(0.7);}}
+.pet-main.trick-spin{animation:trick-spin 0.8s ease-in-out;}
+@keyframes trick-spin{0%{transform:rotateY(0);}100%{transform:rotateY(720deg);}}
+.pet-main.trick-jump{animation:trick-jump 0.7s ease;}
+@keyframes trick-jump{0%,100%{transform:translateY(0);}25%{transform:translateY(-30%);}40%{transform:translateY(0);}55%{transform:translateY(-20%);}70%{transform:translateY(0);}}
+.pet-main.trick-dance{animation:trick-dance 1s ease;}
+@keyframes trick-dance{0%,100%{transform:rotate(0);}20%{transform:translateY(-5%) rotate(-15deg);}40%{transform:rotate(15deg);}60%{transform:translateY(-5%) rotate(-10deg);}80%{transform:rotate(10deg);}}
+.pet-main.trick-flip{animation:trick-flip 0.6s ease-in-out;}
+@keyframes trick-flip{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}
+
+
+/* Pet scene - full body interactive, compact & centered */
+.pet-scene{position:relative;width:100%;max-width:100%;height:128px;margin:0 auto;border-radius:var(--r-lg);overflow:hidden;cursor:default;user-select:none;-webkit-user-select:none;}
+.pet-bg{position:absolute;inset:0;transition:background 0.5s;border-radius:var(--r-lg);overflow:hidden;}
+.pet-bg[data-env="house"]{background:linear-gradient(180deg,#2D2640 0%,#382F50 60%,#4a3f60 100%);}
+.pet-bg[data-env="garden"]{background:linear-gradient(180deg,#1a2a1a 0%,#2a4a2a 60%,#3a5a3a 100%);}
+.pet-bg[data-env="water"]{background:linear-gradient(180deg,#1a2535 0%,#1a3a5a 60%,#2a4a6a 100%);}
+.pet-bg[data-env="sky"]{background:linear-gradient(180deg,#2a1a3a 0%,#3a2a5a 60%,#5a4a7a 100%);}
+.pet-bg[data-env="fire"]{background:linear-gradient(180deg,#2a1a1a 0%,#4a2a1a 60%,#5a3a2a 100%);}
+.pet-bg[data-env="magic"]{background:linear-gradient(180deg,#2a1a3a 0%,#3a1a4a 60%,#5a2a6a 100%);}
+.pet-ground{position:absolute;bottom:0;left:0;right:0;height:22px;border-radius:0 0 var(--r-lg) var(--r-lg);z-index:1;}
+.pet-bg[data-env="house"] .pet-ground{background:linear-gradient(to top,#5a4a6a,transparent);}
+.pet-bg[data-env="garden"] .pet-ground{background:linear-gradient(to top,#3a6a3a,transparent);}
+.pet-bg[data-env="water"] .pet-ground{background:linear-gradient(to top,#2a5a7a,transparent);}
+.pet-bg[data-env="sky"] .pet-ground{background:linear-gradient(to top,#6a5a8a,transparent);}
+.pet-bg[data-env="fire"] .pet-ground{background:linear-gradient(to top,#6a4a3a,transparent);}
+.pet-bg[data-env="magic"] .pet-ground{background:linear-gradient(to top,#6a3a7a,transparent);}
+.pet-env{position:absolute;font-size:13px;z-index:1;pointer-events:none;opacity:0.55;}
+.pet-env-1{top:8px;left:10px;animation:env-float 4s ease-in-out infinite;}
+.pet-env-2{top:10px;right:12px;animation:env-float 3.5s ease-in-out infinite 0.5s;}
+.pet-env-3{bottom:16px;left:16px;animation:env-float 5s ease-in-out infinite 1s;}
+.pet-env-4{bottom:14px;right:10px;animation:env-float 4.5s ease-in-out infinite 1.5s;}
+@keyframes env-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.pet-char{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:2;text-align:center;width:max-content;}
+.pet-char .pet-main{font-size:70px;line-height:1;display:inline-block;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.35));animation:pet-idle 3s ease-in-out infinite;transform-origin:center center;}
+@keyframes pet-idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px);}}
+.pet-shadow{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:44px;height:8px;background:radial-gradient(ellipse,rgba(0,0,0,0.35) 0%,transparent 70%);z-index:1;animation:shadow-idle 3s ease-in-out infinite;}
+@keyframes shadow-idle{0%,100%{transform:translateX(-50%) scaleX(1);}50%{transform:translateX(-50%) scaleX(0.85);}}
+.pet-found-item{position:absolute;bottom:6px;right:-14px;font-size:20px;z-index:3;opacity:0;transition:opacity 0.3s;}
+.pet-found-item.show{opacity:1;animation:item-pop 0.5s ease-out;}
+@keyframes item-pop{0%{transform:scale(0) rotate(-30deg);opacity:0;}60%{transform:scale(1.3) rotate(10deg);opacity:1;}100%{transform:scale(1) rotate(0);opacity:1;}}
+
+/* Unlock toast */
+.unlock-modal{position:fixed;inset:0;background:rgba(10,8,18,0.85);z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;}
+.unlock-modal:not(.open){display:none;}
+.unlock-card{background:var(--surface);border-radius:var(--r-lg);padding:30px 24px;text-align:center;max-width:300px;width:100%;box-shadow:var(--shadow);animation:unlock-pop 0.5s cubic-bezier(.2,.8,.3,1.2);}
+@keyframes unlock-pop{0%{transform:scale(0.5) rotate(-5deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+.unlock-emoji{font-size:64px;margin-bottom:10px;display:block;animation:unlock-bounce 0.8s ease infinite alternate;}
+@keyframes unlock-bounce{0%{transform:translateY(0);}100%{transform:translateY(-8px);}}
+.unlock-title{font-size:18px;font-weight:900;color:var(--gold);margin-bottom:4px;}
+.unlock-sub{font-size:13px;color:var(--text2);margin-bottom:14px;}
+
+/* Pet selector (switch pet) */
+.pet-switch{margin-top:6px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;}
+.pet-sw-btn{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:20px;color:var(--text2);opacity:0.5;cursor:not-allowed;}
+.pet-sw-btn.unlocked{opacity:1;cursor:pointer;}
+.pet-sw-btn.active{border-color:var(--accent);opacity:1;box-shadow:var(--glow-accent);}
+.pet-sw-btn.locked::after{content:"🔒";font-size:10px;margin-left:2px;}
+
+/* Pet skills list */
+.pet-skills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+.pet-skill{font-size:10px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--gold);font-weight:700;}
+.pet-skill-new{animation:skill-glow 1.5s ease-out;}
+@keyframes skill-glow{0%{box-shadow:0 0 12px var(--gold);transform:scale(1.2);}100%{box-shadow:none;transform:scale(1);}}
+
+
+/* ===== Compact one-screen layout ===== */
+.top{padding-bottom:8px!important;}
+.xp-wrap{margin-bottom:8px!important;}
+.pet-area{margin-bottom:8px!important;}
+.pet-bubble{padding:10px 12px 8px!important;width:100%;margin-bottom:0!important;}
+@media(min-width:700px){.pet-scene{height:130px!important;}.pet-char .pet-main{font-size:80px!important;}}
+.pet-name{margin-top:4px!important;font-size:12px!important;}
+.pet-mood{min-height:0!important;font-size:10px!important;}
+.pet-stage{font-size:9px!important;}
+.pet-skills .pet-skill:nth-child(n+4){display:none;}
+.focus{margin-bottom:12px!important;}
+.card{padding:16px 16px 18px!important;}
+.card-step{font-size:19px!important;}
+
+
+/* ===== Modo nocturno (cálido y tenue) ===== */
+[data-night="on"]{
+  --bg:#0F0C12;--bg2:#151016;--surface:#1C161E;--surface2:#251C26;--border:#2E2430;
+  --text:#E8DED2;--text2:#8F8177;
+  --accent:#D98A6A;--accent2:#B87A8F;--gold:#C9A15A;--green:#6FA07A;--orange:#C98A50;--blue:#7A93A8;--red:#C96A6A;
+  --glow-accent:none;--glow-gold:none;--glow-green:none;
+}
+[data-night="on"] .logo{background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;}
+[data-night="on"] .btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:none;}
+[data-night="on"] .btn-green,[data-night="on"] .btn-gold{box-shadow:none;}
+[data-night="on"] .toast{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+[data-night="on"] .toast.mega{background:linear-gradient(135deg,var(--gold),var(--accent),var(--accent2));background-size:300% 100%;}
+[data-night="on"] .xp-fill{background:linear-gradient(90deg,var(--accent),var(--gold));}
+[data-night="on"] .card::before{background:linear-gradient(90deg,var(--accent),var(--gold),var(--green));}
+[data-night="on"] .pill.active{border-color:var(--accent);color:var(--accent);background:rgba(217,138,106,0.12);}
+[data-night="on"] .idle{background:linear-gradient(135deg,var(--accent2),var(--accent));}
+
+
+/* Mascotas bloqueadas: pequeñas y discretas */
+.pet-sw-btn.locked{font-size:12px!important;padding:2px 7px!important;opacity:0.35!important;}
+.pet-sw-btn.locked::after{font-size:8px!important;}
+.pet-sw-btn.unlocked{font-size:22px!important;}
+
+
+/* Nombre visible bajo la escena, sin superposición */
+.pet-name{position:relative;z-index:5;}
+.pet-speech{top:-6px!important;right:6px!important;}
+.pet-action-label{top:-6px!important;}
+
+
+.color-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);font-size:13px;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text2);}
+.color-dot.active{border-color:var(--accent);box-shadow:0 0 8px var(--accent);}
+
+
+/* Calendario: responsivo, mes completo visible sin recortes */
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%;}
+.cal-day{aspect-ratio:1;min-width:0;font-size:11px;padding:2px;overflow:hidden;}
+.cal-day-num{font-size:10px;}
+.cal-dot{width:3px;height:3px;}
+.cal-header{font-size:9px;padding:2px 0;}
+.history-panel{width:100%;box-sizing:border-box;}
+@media(max-width:360px){
+  .cal-day{font-size:9px;}
+  .cal-day-num{font-size:9px;}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="logo">🧠 Primer Paso</div>
+    <div class="top-stats">
+      <div class="chip"><span style="font-size:15px">🔥</span><span id="streakN">0</span></div>
+      <button class="chip" id="energyChip"><span style="font-size:15px">⚡</span><span id="energyLbl">Energía</span></button>
+      <button class="chip" id="nightChip" title="Modo nocturno">🌙</button>
+      <button class="chip" id="fullChip" title="Pantalla completa">⛶</button>
+    </div>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-header"><span class="xp-level" id="xpLevel">Nivel 1</span><span class="xp-nums" id="xpNums">0 / 50 XP</span></div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+  
+  </div>
+
+  
+
+  <div class="pet-area" id="petArea" hidden>
+    <div class="pet-bubble" id="petBubble">
+      <div class="pet-scene" id="petScene">
+        <div class="pet-bg" id="petBg" data-env="house">
+          <div class="pet-ground"></div>
+          <span class="pet-env pet-env-1" id="envE1"></span>
+          <span class="pet-env pet-env-2" id="envE2"></span>
+          <span class="pet-env pet-env-3" id="envE3"></span>
+          <span class="pet-env pet-env-4" id="envE4"></span>
+        </div>
+        <div class="pet-shadow"></div>
+        <div class="pet-char" id="petBody">
+          <span class="pet-accessory pet-acc-head" id="petAccHead"></span>
+          <span class="pet-main" id="petSprite">🐶</span>
+          <span class="pet-accessory pet-acc-body" id="petAccBody"></span>
+          <span class="pet-found-item" id="petFoundItem"></span>
+          <div class="pet-speech" id="petSpeech"></div>
+          <div class="pet-zzz" id="petZzz">💤</div>
+          <div class="pet-action-label" id="petActionLabel"></div>
+        </div>
+        </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+        <div class="pet-name" id="petName">Mi mascota</div>
+        <button id="renamePetBtn" title="Cambiar nombre" style="background:var(--surface2);border:1px solid var(--border);border-radius:999px;width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;">✏️</button>
+      </div>
+      <div class="pet-mood" id="petMood"></div>
+      <div class="pet-stage" id="petStage"></div>
+      <div class="pet-skills" id="petSkills"></div>
+      <div class="pet-switch" id="petColors"></div>
+      <div class="pet-switch" id="petSwitch"></div>
+    </div>
+  </div>
+
+  <div class="encourage" id="encourageBanner">💪 No pasa nada, aún tenemos tiempo. ¡Retomemos!</div>
+
+  <div class="dl-alert" id="dlAlert">
+    <span id="dlMsg">⚡</span>
+    <div class="da-acts"><button class="btn btn-sm btn-ghost" id="daSnooze">Luego</button><button class="btn btn-sm btn-accent" id="daGo">Ir</button></div>
+  </div>
+
+  <div id="loadWrap" style="display:flex;flex-direction:column;align-items:center;padding:60px 20px;color:var(--text2);gap:10px;">
+    <div style="width:30px;height:30px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin .7s linear infinite;"></div>
+    <p>Cargando…</p>
+  </div>
+
+
+  <main id="mainArea" hidden>
+    <div id="emptyState" class="empty" hidden>
+      <p>Sin tareas. Agrega una y arrancamos.</p>
+      <button class="btn btn-accent" id="addFirstBtn">+ Mi primera tarea</button>
+    </div>
+
+    <div id="focusCard" class="focus" hidden>
+      <div class="card" id="card">
+        <p class="card-eyebrow" id="cardTitle">Tarea</p>
+        <div id="cardBadges"></div>
+        <h2 class="card-step" id="cardStep">—</h2>
+        <div class="card-hint" id="cardHint">Energía baja — busquemos algo más liviano dentro de los plazos.</div>
+        <div class="card-recur" id="cardRecur">🔄 Diaria</div>
+        <div class="task-progress" id="taskProg">
+          <div class="tp-header"><span id="tpLabel">Progreso</span><span id="tpPct">0%</span></div>
+          <div class="tp-track"><div class="tp-fill" id="tpFill" style="width:0%"></div></div>
+        </div>
+        <div class="actions" id="mainActs">
+          <button class="btn btn-green" id="doneBtn">✅ Hecho</button>
+          <button class="btn btn-gold" id="timerBtn">⏱ 30 min</button>
+          <button class="btn btn-gold" id="pomodoroBtn">🍅 Pomodoro</button>
+          <button class="btn btn-ghost" id="shuffleBtn">🎲 Otra tarea</button>
+          <button class="btn btn-ghost" id="shuffleStepBtn" hidden>🔀 Otra subtarea</button>
+          <button class="btn btn-ghost btn-sm" id="skipStepBtn">⏭ Omitir</button>
+          <button class="btn btn-ghost btn-sm" id="tomorrowBtn">🌙 Mañana</button>
+        </div>
+        <button class="link-btn" id="breakdownBtn">🪜 Desglosar en subtareas</button>
+
+        <div class="ask-panel" id="askPanel">
+          <p class="card-eyebrow" id="askLabel">¿Primera subtarea?</p>
+          <input class="input" type="text" id="askInput" placeholder="Algo chiquito, de 2 minutos"/>
+          <div class="assist-row" style="display:none"><button class="btn btn-sm btn-ghost" id="askAiBtn">🤖 Sugiéreme</button><span class="assist-status" id="askStatus"></span></div>
+          <div class="row">
+            <button class="btn btn-sm btn-accent" id="askSaveBtn">Guardar subtarea</button>
+            <button class="btn btn-sm btn-green" id="taskDoneBtn">🎉 Tarea completa</button>
+          </div>
+        </div>
+
+        <div class="ask-panel" id="donePanel">
+          <button class="btn btn-green" id="taskDoneBtn2" style="width:100%;font-size:16px;padding:16px;">🎉 ¡Tarea completa!</button>
+          <button class="btn btn-sm btn-ghost" id="addMoreStepsBtn" style="width:100%;">+ Agregar otra subtarea</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="tray" id="traySection" hidden>
+    <button class="tray-toggle" id="trayToggle"><span>Mis tareas (<span id="taskCount">0</span>)</span><span id="trayArrow">▾</span></button>
+    <div class="tray-list" id="trayList"></div>
+    <button class="btn btn-outline" style="margin-top:8px;" id="addTaskBtn">+ Nueva tarea</button>
+  </section>
+  
+  <section class="history-section" id="historySection">
+    <button class="history-toggle" id="historyToggle"><span>📅 Historial</span><span id="historyArrow">▾</span></button>
+    <div class="history-panel" id="historyPanel">
+      <div class="pill-group" style="justify-content:center;margin-bottom:8px;">
+        <button class="pill" id="calViewMonth">📆 Mes</button>
+        <button class="pill active" id="calViewWeek">🗓 Semana</button>
+      </div>
+      <div class="cal-nav">
+        <button id="calPrev">◀</button>
+        <span class="cal-title" id="calTitle">Julio 2026</span>
+        <button id="calNext">▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="dayDetail"></div>
+      <div class="cal-stats" id="calStats"></div>
+    </div>
+  </section>
+
+  <div class="theme-picker" id="themePicker" style="margin-top:18px;">
+    <button class="theme-btn active" data-th="default" title="Rosa & Violeta"></button>
+    <button class="theme-btn" data-th="green" title="Verde & Esmeralda"></button>
+    <button class="theme-btn" data-th="blue" title="Azul & Celeste"></button>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+    <button class="btn btn-outline" id="exportBtn" style="width:auto;">💾 Descargar respaldo</button>
+    <button class="btn btn-outline" id="importBtn" style="width:auto;">📂 Restaurar respaldo</button>
+    <button class="btn btn-outline" id="exportMdBtn" style="width:auto;">📝 Exportar .md</button>
+    <button class="btn btn-outline" id="exportQmdBtn" style="width:auto;">📊 Exportar Quarto</button>
+    <input type="file" id="importFile" accept=".json" hidden/>
+  </div>
+  <p class="footnote">Publica este artifact para guardar tu progreso entre sesiones y dispositivos.</p>
+</div>
+
+<!-- Daily modal -->
+<div class="modal-bg" id="dailyModal"><div class="modal">
+  <h2>¡Hey! 👋</h2><p class="sub">Cuéntame cómo vienes hoy.</p>
+  <div class="field"><label>¿Cuál es tu nivel de energía hoy?</label>
+    <div class="pill-group" id="dailyEPills"><button class="pill" data-e="baja">🪫 Baja</button><button class="pill" data-e="media">🔋 Media</button><button class="pill" data-e="alta">⚡ Alta</button></div>
+  </div>
+  <div class="field"><label>¿Cuánta motivación tienes hoy?</label>
+    <div class="pill-group" id="dailyMPills"><button class="pill" data-m="baja">😴 Poca</button><button class="pill" data-m="media">🙂 Algo</button><button class="pill" data-m="alta">🔥 Mucha</button></div>
+  </div>
+  <div class="field"><label>¿Algo nuevo para hoy? (opcional)</label>
+    <input class="input" type="text" id="dailyInput" placeholder="Escribe y presiona Agregar"/>
+    <div class="modal-actions" style="margin-top:8px;"><button class="btn btn-sm btn-ghost" id="dailyAddBtn">+ Agregar</button></div>
+    <div class="steps-list" id="dailyList"></div>
+  </div>
+  <div class="modal-actions"><button class="btn btn-accent" style="width:100%;" id="dailyDoneBtn">Vamos 🚀</button></div>
+</div></div>
+
+<!-- Add task modal -->
+<div class="modal-bg" id="addModal"><div class="modal">
+  <h2>Nueva tarea</h2><p class="sub">Ponle nombre y después desglosamos.</p>
+  <div class="field"><label>¿Qué tarea?</label><input class="input" type="text" id="newTitle" placeholder="Ej: informe trimestral"/></div>
+  <div class="field"><label>¿Cuánto esfuerzo mental o flojera te da esta tarea?</label>
+    <div class="pill-group" id="effortPills"><button class="pill" data-ef="baja">🙂 Poca · +5 XP</button><button class="pill active" data-ef="media">😐 Media · +10 XP</button><button class="pill" data-ef="alta">😮‍💨 Mucha · +20 XP</button></div>
+    <p style="font-size:11px;color:var(--text2);margin-top:6px;">Mientras más te cueste, más XP ganas por cada subtarea 💪</p>
+  </div>
+  <div class="field"><label>Fecha límite (opcional)</label><input class="input" type="date" id="newDL"/></div>
+  <div class="field"><label>Hora (opcional)</label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input class="input" type="time" id="newTime" style="flex:1;"/>
+      <button class="pill" id="newAlarmPill" type="button">🔔 Alarma</button>
+    </div>
+    <p style="font-size:11px;color:var(--text2);margin-top:5px;">La alarma suena mientras la app esté abierta.</p>
+  </div>
+  
+    <div class="field"><label>Duración estimada</label>
+      <div class="pill-group" id="durPills">
+        <button class="pill" data-dur="15">15 min</button>
+        <button class="pill active" data-dur="30">30 min</button>
+        <button class="pill" data-dur="60">1 hora</button>
+        <button class="pill" data-dur="120">2 horas</button>
+        <button class="pill" data-dur="0">No sé</button>
+      </div>
+    </div>
+    <div class="field"><label>¿Se repite?</label>
+    <div class="pill-group" id="recurPills"><button class="pill active" data-rec="none">No</button><button class="pill" data-rec="daily">Diario</button><button class="pill" data-rec="weekly">Semanal</button><button class="pill" data-rec="monthly">Mensual</button><button class="pill" data-rec="custom">Cada X días</button></div>
+    <div id="customWrap" hidden style="margin-top:8px;display:flex;gap:8px;align-items:center;"><input class="input" type="number" id="customDays" min="1" max="365" value="3" style="width:80px;"/><span style="font-size:13px;color:var(--text2);">días</span></div>
+  </div>
+  <div class="field" id="amountWrap">
+    <label>¿Tiene un monto o gasto asociado? (opcional)</label>
+    <input class="input" type="number" id="newAmount" placeholder="Ej: 25000 — compras, transferencias, pagos" min="0"/>
+    <p style="font-size:11px;color:var(--text2);margin-top:5px;">Sirve para cualquier tarea con costo (feria, transferencias) y también para pagos recurrentes con monto variable — puedes actualizarlo cada vez desde la lista.</p>
+  </div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="cancelAddBtn">Cancelar</button><button class="btn btn-accent" id="saveAddBtn">Guardar</button></div>
+</div></div>
+
+<!-- Steps modal -->
+<div class="modal-bg" id="stepsModal"><div class="modal">
+  <h2 id="stepsTitle">¿Primera subtarea?</h2><p class="sub" id="stepsSub">Con una basta.</p>
+  <div class="steps-list" id="stepsList"></div><p class="steps-note" id="stepsNote">Sin subtareas.</p>
+  <div class="field" style="margin-top:12px;">
+    <input class="input" type="text" id="stepsInput" placeholder="Una subtarea bien pequeña"/>
+    <div class="assist-row" style="margin-top:8px;justify-content:space-between;"><button class="btn btn-sm btn-ghost" id="stepsAiBtn">🤖 Sugerir</button><button class="btn btn-sm btn-accent" id="stepsAddBtn">+ Agregar</button></div>
+    <span class="assist-status" id="stepsStatus"></span>
+  </div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="stepsCloseBtn">Cerrar</button><button class="btn btn-accent" id="stepsDoneBtn">Listo</button></div>
+</div></div>
+
+<!-- Deadline modal -->
+<div class="modal-bg" id="dlModal"><div class="modal">
+  <h2>Fecha límite</h2><p class="sub" id="dlSub">Tarea: —</p>
+  <div class="field"><label>¿Para cuándo?</label><input class="input" type="date" id="dlInput"/></div>
+  <div class="field"><label>Hora (opcional)</label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input class="input" type="time" id="dlTimeInput" style="flex:1;"/>
+      <button class="pill" id="dlAlarmPill" type="button">🔔 Alarma</button>
+    </div>
+  </div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="dlRemoveBtn">Quitar</button><button class="btn btn-accent" id="dlSaveBtn">Guardar</button></div>
+  <button class="link-btn" id="dlCancelBtn">Cancelar</button>
+</div></div>
+
+
+<!-- Edit modal -->
+<div class="modal-bg" id="editModal"><div class="modal">
+  <h2>Editar</h2>
+  <div class="field"><label id="editLabel">Nombre</label><input class="input" type="text" id="editInput"/></div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="editCancelBtn">Cancelar</button><button class="btn btn-accent" id="editSaveBtn">Guardar</button></div>
+</div></div>
+
+<!-- Timer -->
+<div class="timer-bg" id="timerBg"><div class="timer-card">
+  <p class="card-eyebrow" id="timerTitle">Sesión de enfoque</p>
+  <div class="timer-num" id="timerNum">30:00</div>
+  <p class="timer-msg" id="timerMsg">Solo tienes que empezar.</p>
+  <div class="timer-progress"><div class="timer-track"><div class="timer-fill" id="timerFill" style="width:0%"></div></div></div>
+  <div class="timer-bonus" id="timerBonus">🌟 +20 XP bonus por 30 min extra</div>
+  <div class="timer-btns">
+    <button class="btn btn-sm btn-ghost" id="timerPause">⏸ Pausa</button>
+    <button class="btn btn-sm btn-gold" id="timerAdd30">+30 min</button>
+    <button class="btn btn-sm btn-gold" id="timerSkipBreak" hidden>⏭ Saltar descanso</button>
+    <button class="btn btn-sm btn-ghost" id="timerStop">⏹ Parar</button>
+  </div>
+</div></div>
+
+
+
+<!-- Pet unlock modal -->
+<div class="unlock-modal" id="unlockModal"><div class="unlock-card">
+  <span class="unlock-emoji" id="unlockEmoji">🐦</span>
+  <div class="unlock-title" id="unlockTitle">¡Nueva mascota desbloqueada!</div>
+  <div class="unlock-sub" id="unlockSub">Ahora puedes elegir entre tus mascotas.</div>
+  <button class="btn btn-accent" id="unlockOkBtn" style="width:100%;">¡Genial!</button>
+</div></div>
+
+<!-- Pet selection modal -->
+<div class="modal-bg" id="petModal"><div class="modal" style="text-align:center;">
+  <h2>¡Elige tu compañero/a! 🐾</h2>
+  <p class="sub">Te va a acompañar mientras trabajas. Crece contigo a medida que subes de nivel.</p>
+  <div class="pet-select-grid">
+    <button class="pet-option" id="pickDog"><span class="po-emoji">🐕</span><span class="po-label">Perrito</span></button>
+    <button class="pet-option" id="pickCat"><span class="po-emoji">🐈</span><span class="po-label">Gatito</span></button>
+  </div>
+  <p style="font-size:12px;color:var(--text2);text-align:center;margin-top:4px;">🔒 Más mascotas se desbloquean al subir de nivel</p>
+  <div class="field" style="max-width:240px;margin:0 auto;">
+    <label>¿Cómo se llama?</label>
+    <input class="input" type="text" id="petNameInput" placeholder="Ej: Luna, Max, Mochi…" style="text-align:center;"/>
+  </div>
+  <div class="modal-actions" style="margin-top:14px;"><button class="btn btn-accent" id="petConfirmBtn">¡Listo!</button></div>
+</div></div>
+
+
+<button class="voice-btn" id="voiceBtn" title="Agregar tarea por voz">🎤</button>
+<div class="voice-status" id="voiceStatus">Escuchando…</div>
+
+
+<!-- Postpone with reason modal -->
+<div class="modal-bg" id="postponeModal"><div class="modal">
+  <h2>🌙 Posponer para mañana</h2>
+  <p class="sub" id="postponeSub">Tarea: —</p>
+  <div class="field"><label>¿Por qué la pospones? (te ayuda a ver tus patrones, sin juzgarte)</label>
+    <input class="input" type="text" id="postponeReasonInput" placeholder="Ej: no tuve tiempo, me dio pereza, surgió algo…"/>
+  </div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="postponeCancelBtn">Cancelar</button><button class="btn btn-accent" id="postponeConfirmBtn">Posponer</button></div>
+</div></div>
+
+<!-- Pomodoro duration modal -->
+<div class="modal-bg" id="pomoModal"><div class="modal" style="text-align:center;">
+  <h2>🍅 Pomodoro</h2>
+  <p class="sub">¿Cuánto dura el bloque de enfoque?</p>
+  <div class="pill-group" id="pomoDurPills" style="justify-content:center;">
+    <button class="pill" data-pm="15">15 min</button>
+    <button class="pill active" data-pm="25">25 min</button>
+    <button class="pill" data-pm="45">45 min</button>
+    <button class="pill" data-pm="50">50 min</button>
+  </div>
+  <div class="modal-actions" style="margin-top:14px;"><button class="btn btn-ghost" id="pomoCancelBtn">Cancelar</button><button class="btn btn-accent" id="pomoStartBtn">Iniciar</button></div>
+</div></div>
+
+
+<!-- Delete confirmation modal -->
+<div class="modal-bg" id="deleteConfirmModal"><div class="modal" style="text-align:center;">
+  <h2>🗑️ ¿Eliminar esta tarea?</h2>
+  <p class="sub" id="deleteConfirmSub">Tarea: —</p>
+  <p style="font-size:12.5px;color:var(--text2);margin-bottom:16px;">No se puede deshacer. Si solo quieres pausarla, cierra esto y usa "🌙 Mañana" en su lugar.</p>
+  <div class="modal-actions"><button class="btn btn-ghost" id="deleteCancelBtn">Cancelar</button><button class="btn btn-red" id="deleteConfirmBtn">Sí, eliminar</button></div>
+</div></div>
+
+<!-- Idle -->
+<div class="storage-warning" id="storageWarning">
+  <span>⚠️ Tu progreso <b>no se está guardando</b>. Puede que tu navegador esté en modo incógnito o bloquee el guardado. Mientras tanto, usa 💾 "Descargar respaldo" antes de cerrar.</span>
+</div>
+
+<div class="idle" id="idleBanner"><span id="idleMsg">Tu subtarea te espera ✨</span><div class="idle-acts"><button class="idle-snz" id="idleSnz">Luego</button><button class="idle-go" id="idleGo">Vamos</button></div></div>
+
+<script>
+(function(){
+"use strict";
+var K="primerpaso:data",IDLE=10*60*1000,DL_RECHECK=15*60*1000;
+var S,idleT,dlT,dlBannerTid;
+
+// XP
+var XP_T=[100,260,550,950,1500,2200,3100,4300,5800,7700,10000,12800,16200,20200];
+var LV_N=["Principiante","Explorador/a","Constante","Imparable","Máquina","Leyenda","Ultra","Maestro/a","Titán","Épico/a","Mítico/a","Celestial","Cósmico/a","Infinito/a","Trascendente"];
+function xpFor(lv){return lv<=0?0:(lv<=XP_T.length?XP_T[lv-1]:XP_T[XP_T.length-1]+2000*(lv-XP_T.length));}
+function lvFrom(xp){var l=1;while(xp>=xpFor(l)&&l<99)l++;return l;}
+function lvName(l){return l<=LV_N.length?LV_N[l-1]:"Nivel "+l;}
+function addXp(amt){if(amt===0)return;var old=lvFrom(S.xp||0);S.xp=Math.max(0,(S.xp||0)+amt);var nw=lvFrom(S.xp);if(nw>old)toast("⭐ ¡Subiste a "+lvName(nw)+"!","gold");playLevelUpSound();setTimeout(function(){renderPet("excited");checkNewUnlocks();},500);renderXp();}
+function renderXp(){var xp=S.xp||0,lv=lvFrom(xp),prev=lv>1?xpFor(lv-1):0,next=xpFor(lv),pct=next>prev?Math.min(100,((xp-prev)/(next-prev))*100):100;$("xpLevel").textContent=lvName(lv);$("xpNums").textContent=xp+" / "+next+" XP";$("xpFill").style.width=pct+"%";}
+
+// Phrases
+var STEP_P=["¡Boom!","Así se hace.","Uno menos.","Tu yo del futuro agradece esto.","La dopamina llega.","¡Crack!","Eso no estaba hecho, y ahora sí.","Pasito dado. Sigue la racha."];
+var TASK_P=["🎉 ¡TAREA TERMINADA!","🎉 De principio a fin. ¡Fenomenal!","🎉 Otra menos. ¡IMPARABLE!","🎉 ¡Lo lograste!","🎉 100% hecho. ¡Descansa o sigue!"];
+var TIMER_P=["30 minutos reales. ¡Eso cuenta!","El frío del inicio ya pasó.","¡Sesión completada! +15 XP"];
+var IDLE_P=["Tu subtarea te espera ✨","¿Un ratito? Solo uno chiquito.","Psst… ¿seguimos?","Ahí está, sin apuro."];
+var ENCOURAGE_P=["💪 No pasa nada, aún hay tiempo. ¡Retomemos!","🌱 Se pospuso, pero no se perdió. Vamos de nuevo.","✨ Volviste, y eso ya es un logro. +15 XP de bienvenida.","💜 Sin culpa. Retomar es más difícil que empezar, y aquí estás."];
+var TOMORROW_P=["🌙 Ok, lo dejamos para mañana. Descansa bien.","🌙 Mañana con más pilas. Sin culpa.","🌙 Pausa tomada. Recuerda: posponer no es fallar."];
+var lpi={};function pick(a,k){if(a.length===1)return a[0];var i=Math.floor(Math.random()*a.length);if(lpi[k]===i)i=(i+1)%a.length;lpi[k]=i;return a[i];}
+var MONTHS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+function $(id){return document.getElementById(id);}
+function today(){var d=new Date(),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10);}
+function yesterday(ds){var d=new Date(ds+"T00:00:00");d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);}
+function daysUntil(ds){return Math.round((new Date(ds+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);}
+function fmtDate(ds){var p=ds.split("-");return parseInt(p[2])+" "+MONTHS[parseInt(p[1])-1];}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+function defaults(){return{tasks:[],focusId:null,streak:0,lastCompletion:null,lastOpen:null,energy:null,motivation:null,xp:0,penalizedIds:[],comebackIds:[],petType:null,petNames:{},theme:"default",nightMode:false,firedAlarms:[],petAccessories:[],petSkills:[],petColors:[],activePetColor:null,unlockedPetTypes:["dog","cat"]};}
+function migrate(t){
+  if(!t.steps){t.steps=[];if(t.nextStep)t.steps.push({id:uid(),text:t.nextStep,done:false});delete t.nextStep;t.hist=t.completedSteps||0;delete t.completedSteps;}
+  t.steps.forEach(function(s){if(!s.substeps)s.substeps=[];});
+  if(typeof t.hist!=="number")t.hist=0;
+  if(!t.deadline)t.deadline=null;
+  if(!t.recur)t.recur=null;
+  if(!t.recurSource)t.recurSource=null;
+  if(typeof t.postpones!=="number")t.postpones=0;
+  if(typeof t.duration!=="number")t.duration=30;
+  if(!t.completedAt)t.completedAt=null;
+  if(typeof t.time==="undefined")t.time=null;
+  if(typeof t.alarm==="undefined")t.alarm=false;
+  if(typeof t.amount==="undefined")t.amount=null;
+  if(typeof t.skipped==="undefined")t.skipped=false;
+  return t;
+}
+var storageWorking=null; // null=aún no probado, true=ok, false=falló
+async function load(){
+  try{
+    var raw=localStorage.getItem(K);var r=raw?{value:raw}:null;
+    storageWorking=true;
+    if(r&&r.value){var p=JSON.parse(r.value);var m=Object.assign(defaults(),p);m.tasks=(m.tasks||[]).map(migrate);if(!m.penalizedIds)m.penalizedIds=[];if(!m.comebackIds)m.comebackIds=[];if(!m.petNames)m.petNames={};if(p.petName&&m.petType&&!m.petNames[m.petType]){m.petNames[m.petType]=p.petName;}return m;}
+    return defaults();
+  }catch(e){
+    // window.storage.get lanza error también cuando la key simplemente no existe todavía (primera vez) —
+    // no lo tratamos como fallo real aquí; save() es la prueba definitiva de si el guardado funciona.
+    return defaults();
+  }
+}
+async function save(){
+  try{
+    localStorage.setItem(K,JSON.stringify(S));var res=true;
+    if(res){ if(storageWorking!==true){storageWorking=true;hideStorageWarning();} }
+    else { markStorageBroken(); }
+  }catch(e){
+    markStorageBroken();
+  }
+}
+function markStorageBroken(){
+  if(storageWorking===false)return; // ya se avisó
+  storageWorking=false;
+  showStorageWarning();
+}
+function showStorageWarning(){
+  var b=$("storageWarning");if(!b)return;
+  b.classList.add("open");
+}
+function hideStorageWarning(){
+  var b=$("storageWarning");if(!b)return;
+  b.classList.remove("open");
+}
+
+// Priority
+function priority(t){
+  if(!t.deadline)return"importante";
+  var d=daysUntil(t.deadline);
+  if(d<=0)return"urgente";
+  if(d<=3)return"prioritario";
+  return"importante";
+}
+function priorityOrder(t){var p=priority(t);return p==="urgente"?0:(p==="prioritario"?1:2);}
+
+// Recurring
+function spawnRecurring(){
+  var td=today();
+  S.tasks.forEach(function(t){
+    if(!t.done||!t.recur)return;
+    var src=t.recurSource||t.id;
+    if(S.tasks.some(function(x){return !x.done&&x.recurSource===src;}))return;
+    var nd=calcNext(t);if(!nd||nd>td)return;
+    S.tasks.push({id:uid(),title:t.title,effort:t.effort,steps:[],hist:0,done:false,deadline:nd,recur:JSON.parse(JSON.stringify(t.recur)),recurSource:src,createdAt:td,postpones:0,duration:t.duration||30,completedAt:null,time:t.time||null,alarm:!!t.alarm,amount:t.amount,skipped:false});
+  });
+}
+function calcNext(t){
+  if(!t.recur)return null;
+  var b=t.deadline||t.createdAt||today();var d=new Date(b+"T00:00:00");
+  switch(t.recur.type){case"daily":d.setDate(d.getDate()+1);break;case"weekly":d.setDate(d.getDate()+7);break;case"monthly":d.setMonth(d.getMonth()+1);break;case"custom":d.setDate(d.getDate()+(t.recur.days||1));break;}
+  return d.toISOString().slice(0,10);
+}
+function recurLabel(r){if(!r)return"";switch(r.type){case"daily":return"🔄 Diaria";case"weekly":return"🔄 Semanal";case"monthly":return"🔄 Mensual";case"custom":return"🔄 Cada "+r.days+" días";}return"";}
+
+// Deadline penalties & comeback
+function checkPenalties(){
+  var td=today();
+  active().forEach(function(t){
+    if(!t.deadline)return;
+    if(daysUntil(t.deadline)<0&&S.penalizedIds.indexOf(t.id)===-1){
+      S.penalizedIds.push(t.id);addXp(-10);playXpLossSound();
+    }
+  });
+}
+function checkComeback(t){
+  if(t.postpones>0&&S.comebackIds.indexOf(t.id)===-1){
+    S.comebackIds.push(t.id);addXp(15);
+    $("encourageBanner").textContent=pick(ENCOURAGE_P,"enc");$("encourageBanner").classList.add("open");
+    setTimeout(function(){$("encourageBanner").classList.remove("open");},4000);petReact("comeback");
+  }
+}
+
+// Streak
+function streak(){var td=today();if(S.lastCompletion===td||S.lastCompletion===yesterday(td))return S.streak;return 0;}
+function regComplete(){var td=today();if(S.lastCompletion===td){}else if(S.lastCompletion===yesterday(td)){S.streak=(S.streak||0)+1;}else{S.streak=1;}S.lastCompletion=td;}
+
+function active(){return S.tasks.filter(function(t){return !t.done;});}
+function focusTask(){if(!S.focusId)return null;return S.tasks.find(function(t){return t.id===S.focusId&&!t.done;})||null;}
+function pickFocus(ex){
+  var pool=active().filter(function(t){return t.id!==ex;});if(!pool.length)pool=active();if(!pool.length)return null;
+  // Prefer by priority, then by deadline
+  pool.sort(function(a,b){var pa=priorityOrder(a),pb=priorityOrder(b);if(pa!==pb)return pa-pb;if(a.deadline&&b.deadline)return new Date(a.deadline)-new Date(b.deadline);if(a.deadline)return -1;if(b.deadline)return 1;return 0;});
+  // If low energy, try lighter tasks within deadlines
+  if(S.energy==="baja"||S.motivation==="baja"){
+    var light=pool.filter(function(t){return t.effort!=="alta";});
+    if(light.length)return light[0];
+  }
+  return pool[0];
+}
+function pickRandom(ex){var p=active().filter(function(t){return t.id!==ex;});if(!p.length)p=active();if(!p.length)return null;return p[Math.floor(Math.random()*p.length)];}
+function pendingSteps(t){return t&&t.steps?t.steps.filter(function(s){return !s.done;}):[]}
+function curStep(t){var p=pendingSteps(t);if(!p.length)return null;var i=t._fsi||0;if(i>=p.length)i=0;t._fsi=i;return p[i];}
+function shuffleStep(t){var p=pendingSteps(t);if(p.length<=1)return;t._fsi=((t._fsi||0)+1)%p.length;}
+function doneN(t){return t.steps?t.steps.filter(function(s){return s.done;}).length:0;}
+function totalN(t){return(t.hist||0)+(t.steps?t.steps.length:0);}
+function pct(t){
+  if(!t.steps||!t.steps.length)return 0;
+  var done=t.steps.filter(function(s){return s.done;}).length;
+  var total=t.steps.length;
+  return total?Math.round(done/total*100):0;
+}
+function dlInfo(t){if(!t.deadline)return null;var d=daysUntil(t.deadline);if(d<0)return{t:"Venció hace "+Math.abs(d)+"d",u:"overdue"};if(d===0)return{t:"Hoy",u:"today"};if(d===1)return{t:"Mañana",u:"soon"};if(d<=3)return{t:"En "+d+"d",u:"soon"};return{t:fmtDate(t.deadline),u:"normal"};}
+
+// Effort-based XP: more effort = more reward
+function effortStepXp(t){return t.effort==="alta"?20:(t.effort==="baja"?5:10);}
+function effortMult(t){return t.effort==="alta"?2:(t.effort==="baja"?1:1.5);}
+
+// XP scaling: more tasks completed today = more XP per task
+function taskXp(t){var td=today();var doneToday=S.tasks.filter(function(x){return x.done&&x.createdAt===td;}).length;var base=Math.round(30*effortMult(t));return base+Math.min(doneToday*5,50);}
+
+// Render
+function render(){
+  $("streakN").textContent=streak();$("energyLbl").textContent=S.energy?cap(S.energy):"Energía";renderXp();
+  var a=active();$("taskCount").textContent=a.length;
+  if(!a.length){$("emptyState").hidden=false;$("focusCard").hidden=true;$("traySection").hidden=S.tasks.length===0;}
+  else{$("emptyState").hidden=true;var f=focusTask();if(!f){f=pickFocus(null);S.focusId=f?f.id:null;}$("focusCard").hidden=false;$("traySection").hidden=false;renderFocus(f);}
+  renderTray();
+}
+function renderFocus(t){
+  if(!t)return;
+  $("cardTitle").textContent=t.title;
+  // Badges
+  var bw=$("cardBadges");bw.innerHTML="";
+  var pri=priority(t);var pb=document.createElement("span");pb.className="card-badge badge-"+pri;pb.textContent=pri.toUpperCase();bw.appendChild(pb);
+  var info=dlInfo(t);if(info){var db=document.createElement("span");db.className="card-badge badge-"+info.u;db.textContent="📅 "+info.t+(t.time?" · "+t.time+(t.alarm?" 🔔":""):"");bw.appendChild(db);}
+  // Duration badge
+  if(t.duration){var durB=document.createElement("span");durB.className="dur-badge";durB.textContent="⏱ "+fmtDur(t.duration);bw.appendChild(durB);}
+  if(t.amount!=null&&t.amount!==""){var amB=document.createElement("span");amB.className="amount-badge";amB.textContent="💵 $"+Number(t.amount).toLocaleString("es-CL");bw.appendChild(amB);}
+  var xpB=document.createElement("span");xpB.className="dur-badge";xpB.style.cssText="background:rgba(255,209,102,0.15);color:var(--gold);border-color:rgba(255,209,102,0.3);";xpB.textContent="💰 +"+effortStepXp(t)+" XP/subtarea";bw.appendChild(xpB);
+  var rc=$("cardRecur");if(t.recur){rc.textContent=recurLabel(t.recur);rc.classList.add("show");}else rc.classList.remove("show");
+  var h=$("cardHint");
+  if((S.energy==="baja"||S.motivation==="baja")&&t.effort==="alta"){
+    h.textContent=S.motivation==="baja"?"Poca motivación hoy — parte por algo liviano, la recompensa igual llega 💪":"Energía baja — busquemos algo más liviano dentro de los plazos.";
+    h.classList.add("show");
+  }else h.classList.remove("show");
+  // Progress
+  var p=pct(t);$("tpLabel").textContent=doneN(t)+"/"+totalN(t)+" subtareas";$("tpPct").textContent=p+"%";$("tpFill").style.width=p+"%";
+  $("taskProg").hidden=totalN(t)===0;
+  var step=curStep(t);
+  if(step){
+    $("cardStep").textContent=step.text;$("mainActs").style.display="flex";$("breakdownBtn").hidden=false;$("askPanel").classList.remove("show");
+    $("shuffleStepBtn").hidden=pendingSteps(t).length<=1;
+  }else{
+    var hasDone=t.steps.some(function(s){return s.done;});
+    if(hasDone){
+      // User already completed subtasks - celebrate and offer clean choices
+      $("cardStep").textContent="¡Subtarea completada! 🎉";
+      $("mainActs").style.display="none";$("breakdownBtn").hidden=true;
+      $("askPanel").classList.remove("show");
+      // Show the completion panel instead
+      $("donePanel").classList.add("show");
+    }else{
+      // Fresh task, no subtasks yet - ask for first one
+      $("cardStep").textContent="¿Cuál es la primera subtarea?";
+      $("askLabel").textContent="¿Primera subtarea?";
+      $("mainActs").style.display="none";$("breakdownBtn").hidden=true;$("askInput").value="";$("askStatus").textContent="";
+      $("askPanel").classList.add("show");
+      $("donePanel").classList.remove("show");
+    }
+  }
+}
+function renderTray(){
+  var l=$("trayList");l.innerHTML="";
+  var sorted=S.tasks.slice().sort(function(a,b){if(a.done!==b.done)return a.done?1:-1;return priorityOrder(a)-priorityOrder(b);});
+  sorted.forEach(function(t){
+    var el=document.createElement("div");el.className="ti"+(t.id===S.focusId&&!t.done?" focused":"");
+    var eE=t.effort==="baja"?"🙂":(t.effort==="alta"?"😮‍💨":"😐");
+    var pri=priority(t);var priE=pri==="urgente"?"🔴":(pri==="prioritario"?"🟠":"🟣");
+    var sub=priE+" "+cap(pri)+" · "+eE+" "+cap(t.effort)+" · ⏱"+fmtDur(t.duration||0)+" · "+pct(t)+"%";
+    var info=dlInfo(t);var bH=info?'<div class="card-badge badge-'+info.u+'" style="margin-top:3px;margin-bottom:0;font-size:10px;">📅 '+info.t+(t.time?' · '+t.time+(t.alarm?' 🔔':''):'')+'</div>':"";
+    var recurPart=t.recur?recurLabel(t.recur):"";
+    var amtPart=(t.amount!=null&&t.amount!=="")?("💵 $"+Number(t.amount).toLocaleString("es-CL")):"";
+    var combinedExtra=[recurPart,amtPart].filter(Boolean).join(" · ");
+    var rH=combinedExtra?'<div style="font-size:10px;color:var(--blue);margin-top:2px;">'+combinedExtra+'</div>':"";
+    var postH=t.postpones>0?'<div style="font-size:10px;color:var(--orange);margin-top:2px;">🌙 Pospuesta '+t.postpones+'x</div>':"";
+    var skipH=(t.done&&t.skipped)?'<div style="font-size:10px;color:var(--text2);margin-top:2px;">🚫 No aplicó este ciclo</div>':"";
+    el.innerHTML='<div class="ti-main'+(t.done?"":" clickable")+'"><div class="ti-title">'+(t.done?(t.skipped?"🚫 ":"✅ "):"")+esc(t.title)+'</div><div class="ti-sub">'+sub+'</div>'+bH+rH+postH+skipH+'</div><div class="ti-acts"></div>';
+    var acts=el.querySelector(".ti-acts");
+    var mainEl=el.querySelector(".ti-main");
+    if(!t.done){
+      mainEl.addEventListener("click",function(){S.focusId=t.id;checkComeback(t);save();render();closeTray();});
+      mk("✏️","Editar",function(){openEditModal({type:"task",taskId:t.id},t.title,"Nombre de la tarea");});
+      mk("📅","Fecha",function(){openDlModal(t.id);});
+      mk("🪜","Subtareas",function(){openStepsModal(t.id);});
+      mk("💵","Editar monto",function(){openEditModal({type:"amount",taskId:t.id},t.amount!=null?String(t.amount):"","Monto asociado a esta tarea");});
+      if(t.recur){
+        mk("🚫","No aplica este mes",function(){
+          t.done=true;t.skipped=true;t.completedAt=null;
+          var nf=pickFocus(t.id);S.focusId=nf?nf.id:null;
+          save();spawnRecurring();save();render();evalDl();
+          toast("🚫 Marcada como no aplicable este ciclo — sin penalización");
+        });
+      }
+    }else{
+      mk("↩️","Deshacer",function(){
+        t.done=false;t.skipped=false;t.completedAt=null;
+        save();render();evalDl();
+        toast("↩️ Tarea restaurada, sin problema");
+      });
+    }
+    mk("🗑","Borrar",function(){openDeleteConfirm(t.id,t.title);});
+    function mk(em,ti,fn){var b=document.createElement("button");b.className="ib";b.title=ti;b.textContent=em;b.addEventListener("click",fn);acts.appendChild(b);}
+    l.appendChild(el);
+  });
+}
+function closeTray(){$("trayList").classList.remove("show");$("trayArrow").textContent="▾";}
+
+// Toast + confetti
+function toast(msg,style){
+  var el=$("toastEl")||mkToast();el.textContent=msg;el.className="toast "+(style||"")+" show";
+  if(style==="mega")megaConfetti();else confetti();
+  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show");},3200);
+}
+function mkToast(){var el=document.createElement("div");el.id="toastEl";el.className="toast";el.setAttribute("aria-live","polite");document.body.appendChild(el);return el;}
+function confetti(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var c=["#FF6B9D","#C084FC","#FFD166","#06D6A0","#4CC9F0","#FF9F43"];
+  for(var i=0;i<28;i++){(function(){var e=document.createElement("div");var shapes=["confetti-sq","confetti-circle","confetti-star"];e.className="confetti "+shapes[Math.floor(Math.random()*3)];e.style.left=Math.random()*100+"vw";e.style.background=c[Math.floor(Math.random()*c.length)];e.style.setProperty("--dur",(1.2+Math.random()*0.8)+"s");e.style.animationDelay=Math.random()*0.35+"s";document.body.appendChild(e);setTimeout(function(){e.remove();},3000);})();}
+}
+function megaConfetti(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var c=["#FF6B9D","#C084FC","#FFD166","#06D6A0","#4CC9F0","#FF9F43","#fff"];
+  for(var i=0;i<60;i++){(function(){var e=document.createElement("div");var shapes=["confetti-sq","confetti-circle","confetti-star"];e.className="confetti "+shapes[Math.floor(Math.random()*3)];e.style.left=Math.random()*100+"vw";e.style.background=c[Math.floor(Math.random()*c.length)];e.style.setProperty("--dur",(1.5+Math.random()*1.2)+"s");e.style.animationDelay=Math.random()*0.6+"s";document.body.appendChild(e);setTimeout(function(){e.remove();},4000);})();}
+}
+
+// AI
+async function aiStep(title,existing){
+  var ctx=existing.length?("Subtareas en orden: "+existing.map(function(s,i){return(i+1)+". "+s;}).join(" ")):"Sin subtareas.";
+  var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:"Tarea: \""+title+"\". "+ctx+" Dame SOLO la siguiente subtarea muy pequeña y concreta (menos de 2 min) en español, una frase corta, sin comillas ni numeración."}]})});
+  var d=await r.json();return d&&d.content?d.content.map(function(b){return b.text||"";}).join("").trim():"";
+}
+
+// Focus actions
+function onDone(){
+  var t=focusTask();if(!t)return;var s=curStep(t);if(!s)return;
+  var sxp=effortStepXp(t);s.done=true;regComplete();checkComeback(t);addXp(sxp);save();render();toast("+"+sxp+" XP · "+pick(STEP_P,"s"));playStepSound();onPetTap();
+}
+function onTaskDone(){
+  var t=focusTask();if(!t)return;t.done=true;t.completedAt=today();regComplete();
+  var xp=taskXp(t);addXp(xp);
+  var nf=pickFocus(t.id);S.focusId=nf?nf.id:null;save();spawnRecurring();save();render();evalDl();
+  toast(pick(TASK_P,"t")+" +"+xp+" XP","mega");petDoTrick();petReact("excited");playTaskSound();if(typeof renderCal==="function")renderCal();
+}
+function onShuffle(){var t=pickRandom(S.focusId);if(t){S.focusId=t.id;save();render();}}
+function onTomorrow(){
+  var t=focusTask();if(!t)return;
+  postponeTaskId=t.id;
+  $("postponeSub").textContent="Tarea: "+t.title;
+  $("postponeReasonInput").value="";
+  $("postponeModal").classList.add("open");
+  setTimeout(function(){$("postponeReasonInput").focus();},50);
+}
+var postponeTaskId=null;
+function confirmPostpone(){
+  var reason=$("postponeReasonInput").value.trim();
+  if(!reason){$("postponeReasonInput").focus();return;}
+  var t=S.tasks.find(function(x){return x.id===postponeTaskId;});
+  if(!t){$("postponeModal").classList.remove("open");return;}
+  t.postpones=(t.postpones||0)+1;
+  if(!t.postponeReasons)t.postponeReasons=[];
+  t.postponeReasons.push({date:today(),reason:reason});
+  if(t.deadline){var d=new Date(t.deadline+"T00:00:00");d.setDate(d.getDate()+1);t.deadline=d.toISOString().slice(0,10);}
+  var nf=pickFocus(t.id);S.focusId=nf?nf.id:null;save();render();evalDl();
+  $("postponeModal").classList.remove("open");
+  toast(pick(TOMORROW_P,"tm"));renderPet("encourage");
+}
+async function onAskAi(){var t=focusTask();if(!t)return;$("askStatus").textContent="Pensando…";try{var r=await aiStep(t.title,t.steps.map(function(s){return s.text;}));if(r){$("askInput").value=r;$("askStatus").textContent="Edítalo si quieres.";}else $("askStatus").textContent="No pude sugerir.";}catch(e){$("askStatus").textContent="Error.";}}
+function onAskSave(){var t=focusTask();if(!t)return;var v=$("askInput").value.trim();if(!v)return;t.steps.push({id:uid(),text:v,done:false});save();render();}
+
+// Timer (modo clásico y modo Pomodoro)
+var timerI=null,timerR=0,timerTotal=0,timerPaused=false,timerSessions=0;
+var timerMode="classic",pomoRound=1,pomoPhase="focus",pomoFocusLen=1500;
+
+function openTimer(){
+  timerMode="classic";
+  timerR=1800;timerTotal=1800;timerPaused=false;timerSessions=1;
+  $("timerBg").classList.add("open");updTimer();$("timerMsg").textContent="Solo tienes que empezar.";
+  $("timerPause").textContent="⏸ Pausa";$("timerBonus").classList.remove("show");$("timerTitle").textContent="Sesión de enfoque · 30 min";
+  $("timerAdd30").hidden=false;$("timerSkipBreak").hidden=true;
+  clearInterval(timerI);timerI=setInterval(tickTimer,1000);
+}
+
+var selPomoMin=25;
+function openPomodoroModal(){
+  updPills("pomoDurPills","data-pm",String(selPomoMin));
+  $("pomoModal").classList.add("open");
+}
+function startPomodoro(){
+  $("pomoModal").classList.remove("open");
+  timerMode="pomodoro";pomoRound=1;pomoPhase="focus";pomoFocusLen=selPomoMin*60;
+  timerR=pomoFocusLen;timerTotal=pomoFocusLen;timerPaused=false;
+  $("timerBg").classList.add("open");updTimer();
+  $("timerMsg").textContent="Bloque de enfoque. Sin distracciones.";
+  $("timerPause").textContent="⏸ Pausa";$("timerBonus").classList.remove("show");
+  $("timerTitle").textContent="🍅 Pomodoro "+pomoRound+" · Enfoque ("+selPomoMin+" min)";
+  $("timerAdd30").hidden=true;$("timerSkipBreak").hidden=true;
+  clearInterval(timerI);timerI=setInterval(tickTimer,1000);
+}
+
+function startPomoBreak(){
+  pomoPhase="break";
+  var isLong=(pomoRound%4===0);
+  var len=isLong?900:300;
+  timerR=len;timerTotal=len;
+  $("timerTitle").textContent=(isLong?"☕ Descanso largo":"☕ Descanso")+" · Pomodoro "+pomoRound;
+  $("timerMsg").textContent=isLong?"Descanso largo. Camina, toma agua.":"Descanso corto. Estira un poco.";
+  $("timerSkipBreak").hidden=false;
+  updTimer();
+  clearInterval(timerI);timerI=setInterval(tickTimer,1000);
+}
+function continuePomodoro(){
+  pomoPhase="focus";
+  timerR=pomoFocusLen;timerTotal=pomoFocusLen;
+  $("timerTitle").textContent="🍅 Pomodoro "+pomoRound+" · Enfoque ("+selPomoMin+" min)";
+  $("timerMsg").textContent="Bloque de enfoque. Sin distracciones.";
+  $("timerSkipBreak").hidden=true;
+  $("timerBg").classList.add("open");
+  updTimer();
+  clearInterval(timerI);timerI=setInterval(tickTimer,1000);
+}
+
+function tickTimer(){
+  if(timerPaused)return;
+  timerR--;updTimer();
+  if(timerMode==="pomodoro"){
+    if(pomoPhase==="focus"){
+      if(timerR===750)$("timerMsg").textContent="Mitad del bloque. Vas muy bien.";
+      if(timerR===120)$("timerMsg").textContent="Últimos 2 minutos de enfoque.";
+      if(timerR<=0){
+        clearInterval(timerI);
+        addXp(15);save();
+        toast("🍅 Pomodoro "+pomoRound+" completo · +15 XP","gold");
+        petReact("happy");playTimerDoneSound();
+        startPomoBreak();
+      }
+    }else{
+      if(timerR<=0){
+        clearInterval(timerI);
+        $("timerBg").classList.remove("open");
+        toast("☕ Descanso terminado. ¿Otro pomodoro? 🍅");
+        pomoRound++;
+      }
+    }
+  }else{
+    if(timerR===timerTotal-300)$("timerMsg").textContent="5 min. Vas bien, un paso a la vez.";
+    if(timerR===Math.floor(timerTotal/2))$("timerMsg").textContent="Mitad de la sesión. ¡Sigue!";
+    if(timerR===120)$("timerMsg").textContent="¡Casi! Últimos 2 minutos.";
+    if(timerR<=0){clearInterval(timerI);$("timerBg").classList.remove("open");var xp=15+(timerSessions-1)*20;addXp(xp);save();toast(pick(TIMER_P,"tmr")+" +"+xp+" XP","gold");petReact("happy");playTimerDoneSound();}
+  }
+}
+function updTimer(){
+  var m=Math.floor(Math.abs(timerR)/60),s=Math.abs(timerR)%60;
+  $("timerNum").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  var elapsed=timerTotal-timerR;$("timerFill").style.width=Math.min(100,elapsed/timerTotal*100)+"%";
+}
+function togglePause(){timerPaused=!timerPaused;$("timerPause").textContent=timerPaused?"▶ Seguir":"⏸ Pausa";if(timerPaused)$("timerMsg").textContent="Pausa. Respira. Vuelve cuando quieras.";}
+function add30(){if(timerMode!=="classic")return;timerR+=1800;timerTotal+=1800;timerSessions++;$("timerBonus").classList.add("show");$("timerTitle").textContent="Sesión extendida · "+(timerSessions*30)+" min";$("timerMsg").textContent="¡+30 min! Bonus de +20 XP al completar.";if(!timerI)timerI=setInterval(tickTimer,1000);}
+function skipBreak(){if(timerMode==="pomodoro"&&pomoPhase==="break"){timerR=0;}}
+
+// Add task
+var selEff="media",selRec="none",selDur=30,stepsTaskId=null;
+var newAlarmOn=false;
+function openAddModal(){$("newTitle").value="";$("newDL").value="";$("newTime").value="";$("newAmount").value="";newAlarmOn=false;$("newAlarmPill").classList.remove("active");selEff="media";selRec="none";selDur=30;updPills("durPills","data-dur","30");updPills("effortPills","data-ef",selEff);updPills("recurPills","data-rec",selRec);$("customWrap").hidden=true;$("addModal").classList.add("open");setTimeout(function(){$("newTitle").focus();},50);}
+function saveAdd(){
+  var title=$("newTitle").value.trim();if(!title){$("newTitle").focus();return;}
+  var dl=$("newDL").value||null;
+  var recur=null;if(selRec!=="none"){recur={type:selRec};if(selRec==="custom")recur.days=Math.max(1,parseInt($("customDays").value)||1);}
+  var amtVal=$("newAmount").value;var amount=amtVal!==""?Math.max(0,parseFloat(amtVal)||0):null;
+  S.tasks.push({id:uid(),title:title,effort:selEff,steps:[],hist:0,done:false,deadline:dl,recur:recur,recurSource:null,createdAt:today(),postpones:0,duration:selDur,completedAt:null,time:$("newTime").value||null,alarm:newAlarmOn,amount:amount,skipped:false});
+  S.focusId=S.tasks[S.tasks.length-1].id;save();render();evalDl();$("addModal").classList.remove("open");openStepsModal(S.focusId);
+}
+
+// Steps modal
+function openStepsModal(tid){
+  stepsTaskId=tid;var t=S.tasks.find(function(x){return x.id===tid;});if(!t)return;
+  var has=t.steps.length>0;$("stepsTitle").textContent=has?"Agregar más subtareas":"¿Primera subtarea?";$("stepsSub").textContent=has?"Sigue desglosando.":"Con una basta.";
+  $("stepsInput").value="";$("stepsStatus").textContent="";renderSL(t);$("stepsModal").classList.add("open");setTimeout(function(){$("stepsInput").focus();},50);
+}
+function renderSL(t){
+  var l=$("stepsList");l.innerHTML="";if(!t.steps.length){$("stepsNote").hidden=false;return;}$("stepsNote").hidden=true;
+  t.steps.forEach(function(s){
+    if(!s.substeps)s.substeps=[];
+    var r=document.createElement("div");r.className="sl-item"+(s.done?" done":"");r.setAttribute("data-id",s.id);
+    if(!s.done){
+      var h=document.createElement("span");h.textContent="☰";h.title="Arrastra para reordenar";
+      h.style.cssText="cursor:grab;color:var(--text2);padding:0 8px 0 0;touch-action:none;flex-shrink:0;font-size:14px;";
+      attachDrag(h,r,t);r.appendChild(h);
+    }
+    var sp=document.createElement("span");sp.className="sl-text";
+    sp.textContent=(s.skipped?"⏭ ":(s.done?"✅ ":"⭕ "))+s.text;r.appendChild(sp);
+    if(!s.done){
+      var addSub=document.createElement("button");addSub.className="sl-add-sub";addSub.textContent="➕";addSub.title="Agregar sub-subtarea";
+      addSub.addEventListener("click",function(){toggleSubForm(t,s);});r.appendChild(addSub);
+      var ed=document.createElement("button");ed.className="sl-del";ed.textContent="✏️";ed.title="Editar";
+      ed.addEventListener("click",function(){openEditModal({type:"step",taskId:t.id,stepId:s.id},s.text,"Texto de la subtarea");});r.appendChild(ed);
+      var d=document.createElement("button");d.className="sl-del";d.textContent="✕";d.title="Eliminar";
+      d.addEventListener("click",function(){t.steps=t.steps.filter(function(x){return x.id!==s.id;});save();renderSL(t);});r.appendChild(d);
+    }
+    l.appendChild(r);
+    // Substeps (nested)
+    if(s.substeps.length){
+      var subWrap=document.createElement("div");subWrap.className="sl-sub-wrap";
+      s.substeps.forEach(function(ss){
+        var sr=document.createElement("div");sr.className="sl-sub-item"+(ss.done?" done":"");
+        var check=document.createElement("span");check.style.cssText="cursor:pointer;flex-shrink:0;";check.textContent=ss.done?"✅":"⭕";
+        check.addEventListener("click",function(){ss.done=!ss.done;save();renderSL(t);});
+        sr.appendChild(check);
+        var stext=document.createElement("span");stext.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;";stext.textContent=ss.text;sr.appendChild(stext);
+        var sdel=document.createElement("button");sdel.className="sl-del";sdel.textContent="✕";sdel.title="Eliminar";
+        sdel.addEventListener("click",function(){s.substeps=s.substeps.filter(function(x){return x.id!==ss.id;});save();renderSL(t);});sr.appendChild(sdel);
+        subWrap.appendChild(sr);
+      });
+      l.appendChild(subWrap);
+    }
+    // Inline add-substep form (toggled)
+    if(s._showSubForm){
+      var form=document.createElement("div");form.className="sl-sub-form";
+      var inp=document.createElement("input");inp.type="text";inp.placeholder="Sub-subtarea bien pequeña";
+      var addBtn=document.createElement("button");addBtn.className="btn btn-sm btn-ghost";addBtn.textContent="+";
+      function doAdd(){var val=inp.value.trim();if(!val)return;s.substeps.push({id:uid(),text:val,done:false});s._showSubForm=false;save();renderSL(t);}
+      addBtn.addEventListener("click",doAdd);
+      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doAdd();}});
+      form.appendChild(inp);form.appendChild(addBtn);
+      l.appendChild(form);
+      setTimeout(function(){inp.focus();},30);
+    }
+  });
+}
+function toggleSubForm(t,s){
+  var was=s._showSubForm;
+  t.steps.forEach(function(x){x._showSubForm=false;});
+  s._showSubForm=!was;
+  renderSL(t);
+}
+function addStepM(){var t=S.tasks.find(function(x){return x.id===stepsTaskId;});if(!t)return;var v=$("stepsInput").value.trim();if(!v)return;t.steps.push({id:uid(),text:v,done:false,substeps:[]});save();$("stepsInput").value="";$("stepsStatus").textContent="";renderSL(t);$("stepsInput").focus();}
+async function aiStepM(){var t=S.tasks.find(function(x){return x.id===stepsTaskId;});if(!t)return;$("stepsStatus").textContent="Pensando…";try{var r=await aiStep(t.title,t.steps.map(function(s){return s.text;}));if(r){$("stepsInput").value=r;$("stepsStatus").textContent="Edítalo antes de agregar.";}else $("stepsStatus").textContent="No pude.";}catch(e){$("stepsStatus").textContent="Error.";}}
+
+// Deadline modal
+var dlTaskId=null;
+
+// ---- Delete confirmation ----
+var deleteConfirmId=null;
+function openDeleteConfirm(id,title){
+  deleteConfirmId=id;
+  $("deleteConfirmSub").textContent='Tarea: "'+title+'"';
+  $("deleteConfirmModal").classList.add("open");
+}
+function doDeleteConfirmed(){
+  if(!deleteConfirmId){$("deleteConfirmModal").classList.remove("open");return;}
+  S.tasks=S.tasks.filter(function(x){return x.id!==deleteConfirmId;});
+  if(S.focusId===deleteConfirmId)S.focusId=null;
+  save();render();evalDl();
+  $("deleteConfirmModal").classList.remove("open");
+  deleteConfirmId=null;
+}
+
+function openDlModal(tid){dlTaskId=tid;var t=S.tasks.find(function(x){return x.id===tid;});if(!t)return;$("dlSub").textContent="Tarea: "+t.title;$("dlInput").value=t.deadline||"";$("dlTimeInput").value=t.time||"";$("dlAlarmPill").classList.toggle("active",!!t.alarm);$("dlModal").classList.add("open");}
+
+// Deadline alert
+
+// ---- Alarma por hora (mientras la app este abierta) ----
+function playAlarmSound(){
+  for(var r=0;r<3;r++){(function(r){setTimeout(function(){
+    playTone(880,0.18,"square",0.15);
+    setTimeout(function(){playTone(1100,0.18,"square",0.15);},220);
+  },r*600);})(r);}
+}
+function checkAlarms(){
+  if(!S)return;
+  var td=today();
+  var now=new Date();
+  var hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  if(!S.firedAlarms)S.firedAlarms=[];
+  active().forEach(function(t){
+    if(!t.alarm||!t.time)return;
+    var due=t.deadline||td;
+    if(due!==td)return;
+    var key=t.id+"@"+td;
+    if(S.firedAlarms.indexOf(key)!==-1)return;
+    if(hm>=t.time){
+      S.firedAlarms.push(key);save();
+      playAlarmSound();
+      $("dlMsg").textContent='\u23F0 \u00a1Hora de: "'+t.title+'"! ('+t.time+')';
+      dlBannerTid=t.id;
+      $("dlAlert").classList.add("open");
+      toast("\u23F0 Alarma: "+t.title,"gold");
+    }
+  });
+}
+
+function evalDl(){
+  var urg=active().filter(function(t){return t.deadline&&daysUntil(t.deadline)<=0;}).sort(function(a,b){return new Date(a.deadline)-new Date(b.deadline);});
+  if(!urg.length){$("dlAlert").classList.remove("open");return;}
+  dlBannerTid=urg[0].id;
+  var msg;if(urg.length===1){var d=daysUntil(urg[0].deadline);msg=d===0?'⚡ "'+urg[0].title+'" vence HOY':'⚠️ "'+urg[0].title+'" vencida';}else msg="⚠️ "+urg.length+" tareas vencidas o venciendo hoy";
+  $("dlMsg").textContent=msg;$("dlAlert").classList.add("open");
+}
+
+// Daily
+var dailyE=null,dailyM=null;
+function openDaily(){dailyE=S.energy;dailyM=S.motivation;$("dailyList").innerHTML="";$("dailyInput").value="";updPills("dailyEPills","data-e",dailyE);updPills("dailyMPills","data-m",dailyM);$("dailyModal").classList.add("open");}
+function addDailyTask(){var v=$("dailyInput").value.trim();if(!v)return;S.tasks.push({id:uid(),title:v,effort:"media",steps:[],hist:0,done:false,deadline:null,recur:null,recurSource:null,createdAt:today(),postpones:0,duration:30,completedAt:null});var r=document.createElement("div");r.className="sl-item";var sp=document.createElement("span");sp.className="sl-text";sp.textContent=v;r.appendChild(sp);$("dailyList").appendChild(r);$("dailyInput").value="";$("dailyInput").focus();}
+
+// Idle
+function resetIdle(){clearTimeout(idleT);$("idleBanner").classList.remove("open");idleT=setTimeout(maybeIdle,IDLE);}
+function maybeIdle(){if(document.hidden){idleT=setTimeout(maybeIdle,IDLE);return;}if(active().length>0){$("idleMsg").textContent=pick(IDLE_P,"i");$("idleBanner").classList.add("open");}idleT=setTimeout(maybeIdle,IDLE);}
+
+function updPills(gid,attr,val){document.querySelectorAll("#"+gid+" .pill").forEach(function(p){p.classList.toggle("active",p.getAttribute(attr)===val);});}
+
+function bind(){
+  $("doneBtn").addEventListener("click",onDone);
+  $("askSaveBtn").addEventListener("click",onAskSave);
+  $("askAiBtn").addEventListener("click",onAskAi);
+  $("taskDoneBtn").addEventListener("click",onTaskDone);
+  $("shuffleBtn").addEventListener("click",onShuffle);
+  $("shuffleStepBtn").addEventListener("click",function(){var t=focusTask();if(t){shuffleStep(t);render();}});
+  $("tomorrowBtn").addEventListener("click",onTomorrow);
+  $("postponeConfirmBtn").addEventListener("click",confirmPostpone);
+  $("postponeCancelBtn").addEventListener("click",function(){$("postponeModal").classList.remove("open");});
+  $("postponeReasonInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();confirmPostpone();}});
+  $("skipStepBtn").addEventListener("click",function(){
+    var t=focusTask();if(!t)return;var s=curStep(t);if(!s)return;
+    s.done=true;s.skipped=true;save();render();toast("⏭ Subtarea omitida — a lo importante");
+  });
+  $("editSaveBtn").addEventListener("click",saveEdit);
+  $("editCancelBtn").addEventListener("click",function(){$("editModal").classList.remove("open");editCtx=null;});
+  $("editInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveEdit();}});
+  $("breakdownBtn").addEventListener("click",function(){var t=focusTask();if(t)openStepsModal(t.id);});
+  $("taskDoneBtn2").addEventListener("click",onTaskDone);
+  $("addMoreStepsBtn").addEventListener("click",function(){
+    var t=focusTask();if(!t)return;
+    // Show the ask panel for adding more
+    $("donePanel").classList.remove("show");
+    $("askLabel").textContent="¿Siguiente subtarea?";
+    $("askInput").value="";$("askStatus").textContent="";
+    $("askPanel").classList.add("show");
+    $("askInput").focus();
+  });
+  $("timerBtn").addEventListener("click",openTimer);
+  $("pomodoroBtn").addEventListener("click",openPomodoroModal);
+  $("timerSkipBreak").addEventListener("click",skipBreak);
+  $("pomoStartBtn").addEventListener("click",startPomodoro);
+  $("pomoCancelBtn").addEventListener("click",function(){$("pomoModal").classList.remove("open");});
+  document.querySelectorAll("#pomoDurPills .pill").forEach(function(p){p.addEventListener("click",function(){selPomoMin=parseInt(p.getAttribute("data-pm"));updPills("pomoDurPills","data-pm",String(selPomoMin));});});
+  $("timerStop").addEventListener("click",function(){clearInterval(timerI);timerI=null;$("timerBg").classList.remove("open");});
+  $("timerPause").addEventListener("click",togglePause);
+  $("timerAdd30").addEventListener("click",add30);
+  $("addTaskBtn").addEventListener("click",openAddModal);
+  $("addFirstBtn").addEventListener("click",openAddModal);
+  $("cancelAddBtn").addEventListener("click",function(){$("addModal").classList.remove("open");});
+  $("saveAddBtn").addEventListener("click",saveAdd);
+  document.querySelectorAll("#effortPills .pill").forEach(function(p){p.addEventListener("click",function(){selEff=p.getAttribute("data-ef");updPills("effortPills","data-ef",selEff);});});
+  document.querySelectorAll("#recurPills .pill").forEach(function(p){p.addEventListener("click",function(){selRec=p.getAttribute("data-rec");updPills("recurPills","data-rec",selRec);$("customWrap").hidden=selRec!=="custom";});});
+  $("stepsAddBtn").addEventListener("click",addStepM);
+  $("stepsAiBtn").addEventListener("click",aiStepM);
+  $("stepsCloseBtn").addEventListener("click",function(){$("stepsModal").classList.remove("open");stepsTaskId=null;render();});
+  $("stepsDoneBtn").addEventListener("click",function(){$("stepsModal").classList.remove("open");stepsTaskId=null;render();});
+  $("stepsInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addStepM();}});
+  $("dlSaveBtn").addEventListener("click",function(){var t=S.tasks.find(function(x){return x.id===dlTaskId;});if(t){t.deadline=$("dlInput").value||null;t.time=$("dlTimeInput").value||null;t.alarm=$("dlAlarmPill").classList.contains("active");S.firedAlarms=(S.firedAlarms||[]).filter(function(k){return k.indexOf(t.id)!==0;});save();render();evalDl();}$("dlModal").classList.remove("open");});
+  $("dlRemoveBtn").addEventListener("click",function(){var t=S.tasks.find(function(x){return x.id===dlTaskId;});if(t){t.deadline=null;save();render();evalDl();}$("dlModal").classList.remove("open");});
+  $("dlCancelBtn").addEventListener("click",function(){$("dlModal").classList.remove("open");});
+  $("deleteConfirmBtn").addEventListener("click",doDeleteConfirmed);
+  $("exportBtn").addEventListener("click",exportBackup);
+  $("exportMdBtn").addEventListener("click",function(){exportProgress(false);});
+  $("exportQmdBtn").addEventListener("click",function(){exportProgress(true);});
+  $("renamePetBtn").addEventListener("click",function(){
+    if(!S.petType)return;
+    var current=(S.petNames&&S.petNames[S.petType])||"";
+    openEditModal({type:"pet"},current,"Nombre de tu "+((PET_UNLOCKS.find(function(p){return p.type===S.petType;})||{}).name||"mascota"));
+  });
+  $("importBtn").addEventListener("click",function(){$("importFile").click();});
+  $("importFile").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(f)importBackup(f);
+    e.target.value="";
+  });
+  $("deleteCancelBtn").addEventListener("click",function(){$("deleteConfirmModal").classList.remove("open");deleteConfirmId=null;});
+  $("newAlarmPill").addEventListener("click",function(){newAlarmOn=!newAlarmOn;$("newAlarmPill").classList.toggle("active",newAlarmOn);});
+  $("dlAlarmPill").addEventListener("click",function(){$("dlAlarmPill").classList.toggle("active");});
+  $("daSnooze").addEventListener("click",function(){$("dlAlert").classList.remove("open");});
+  $("daGo").addEventListener("click",function(){if(dlBannerTid){S.focusId=dlBannerTid;save();render();}$("dlAlert").classList.remove("open");$("focusCard")&&$("focusCard").scrollIntoView({behavior:"smooth",block:"center"});});
+  document.querySelectorAll("#dailyEPills .pill").forEach(function(p){p.addEventListener("click",function(){dailyE=p.getAttribute("data-e");updPills("dailyEPills","data-e",dailyE);});});
+  document.querySelectorAll("#dailyMPills .pill").forEach(function(p){p.addEventListener("click",function(){dailyM=p.getAttribute("data-m");updPills("dailyMPills","data-m",dailyM);});});
+  $("dailyAddBtn").addEventListener("click",addDailyTask);
+  $("dailyInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addDailyTask();}});
+  $("dailyDoneBtn").addEventListener("click",function(){if(dailyE)S.energy=dailyE;if(dailyM)S.motivation=dailyM;if(!S.focusId){var f=pickFocus(null);S.focusId=f?f.id:null;}save();render();evalDl();$("dailyModal").classList.remove("open");});
+  $("energyChip").addEventListener("click",openDaily);
+  $("nightChip").addEventListener("click",function(){applyNight(!S.nightMode);});
+  $("fullChip").addEventListener("click",function(){
+    var d=document.documentElement;
+    if(!document.fullscreenElement){
+      var req=d.requestFullscreen||d.webkitRequestFullscreen;
+      if(req){req.call(d).catch(function(){toast("Tu navegador bloqueó pantalla completa aquí");});}
+      else toast("Pantalla completa no disponible en este navegador");
+    }else{
+      var exit=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exit)exit.call(document);
+    }
+  });
+  document.addEventListener("fullscreenchange",function(){$("fullChip").textContent=document.fullscreenElement?"🗗":"⛶";});
+  $("historyToggle").addEventListener("click",function(){var p=$("historyPanel");var o=p.classList.toggle("show");$("historyArrow").textContent=o?"▴":"▾";if(o)renderCal();});
+  $("calPrev").addEventListener("click",function(){if(calView==="week"){calWeekOffset--;}else{calMonth--;if(calMonth<0){calMonth=11;calYear--;}}renderCal();$("dayDetail").innerHTML="";});
+  $("calNext").addEventListener("click",function(){if(calView==="week"){calWeekOffset++;}else{calMonth++;if(calMonth>11){calMonth=0;calYear++;}}renderCal();$("dayDetail").innerHTML="";});
+  $("calViewMonth").addEventListener("click",function(){calView="month";updCalViewPills();renderCal();$("dayDetail").innerHTML="";});
+  $("calViewWeek").addEventListener("click",function(){calView="week";calWeekOffset=0;updCalViewPills();renderCal();$("dayDetail").innerHTML="";});
+  $("trayToggle").addEventListener("click",function(){var l=$("trayList");var o=l.classList.toggle("show");$("trayArrow").textContent=o?"▴":"▾";});
+  $("idleSnz").addEventListener("click",function(){$("idleBanner").classList.remove("open");});
+  $("idleGo").addEventListener("click",function(){$("idleBanner").classList.remove("open");$("focusCard")&&$("focusCard").scrollIntoView({behavior:"smooth",block:"center"});resetIdle();});
+  ["click","keydown","touchstart","scroll"].forEach(function(e){document.addEventListener(e,resetIdle,{passive:true});});
+}
+
+
+// ---- Pet system ----
+var DOG_STAGES=[
+  {min:1,emoji:"🐕",name:"Cachorro"},
+  {min:3,emoji:"🐕",name:"Adolescente"},
+  {min:6,emoji:"🦮",name:"Adulto joven"},
+  {min:10,emoji:"🐕‍🦺",name:"Adulto"},
+  {min:15,emoji:"🌟🐕‍🦺🌟",name:"Senior sabio"}
+];
+var CAT_STAGES=[
+  {min:1,emoji:"🐈",name:"Gatito"},
+  {min:3,emoji:"🐈",name:"Adolescente"},
+  {min:6,emoji:"🐈‍⬛",name:"Adulto joven"},
+  {min:10,emoji:"🐈",name:"Adulto"},
+  {min:15,emoji:"🌟🐈🌟",name:"Senior legendario"}
+];
+var BIRD_STAGES=[
+  {min:1,emoji:"🥚",name:"Huevo misterioso"},
+  {min:3,emoji:"🐣",name:"Rompiendo el cascarón"},
+  {min:6,emoji:"🐓",name:"Ave joven"},
+  {min:10,emoji:"🦜",name:"Ave tropical"},
+  {min:15,emoji:"🌟🦅🌟",name:"Águila legendaria"}
+];
+var COW_STAGES=[
+  {min:1,emoji:"🐄",name:"Ternerito"},
+  {min:3,emoji:"🐄",name:"Vaquita"},
+  {min:6,emoji:"🐃",name:"Toro valiente"},
+  {min:10,emoji:"🦬",name:"Bisonte"},
+  {min:15,emoji:"🌟🦬🌟",name:"Bestia legendaria"}
+];
+var SHEEP_STAGES=[
+  {min:1,emoji:"🐑",name:"Corderito"},
+  {min:3,emoji:"🐑",name:"Oveja valiente"},
+  {min:6,emoji:"🐏",name:"Oveja de oro"},
+  {min:10,emoji:"🐏",name:"Carnero épico"},
+  {min:15,emoji:"🌟🐏🌟",name:"Carnero legendario"}
+];
+var BEAR_STAGES=[
+  {min:1,emoji:"🐻",name:"Osito bebé"},
+  {min:3,emoji:"🐻",name:"Oso tierno"},
+  {min:6,emoji:"🐻",name:"Oso fuerte"},
+  {min:10,emoji:"🐻‍❄️",name:"Oso polar"},
+  {min:15,emoji:"🌟🐻‍❄️🌟",name:"Oso legendario"}
+];
+var PLANT_STAGES=[
+  {min:1,emoji:"🌱",name:"Brote"},
+  {min:3,emoji:"🌿",name:"Plantita"},
+  {min:6,emoji:"🪴",name:"Planta fuerte"},
+  {min:10,emoji:"🌻",name:"Flor radiante"},
+  {min:15,emoji:"🌟🌳🌟",name:"Árbol legendario"}
+];
+var HAMSTER_STAGES=[
+  {min:1,emoji:"🐹",name:"Hámster bebé"},
+  {min:3,emoji:"🐹",name:"Hámster adolescente"},
+  {min:6,emoji:"🐹",name:"Hámster adulto"},
+  {min:10,emoji:"🐿️",name:"Ardilla veloz"},
+  {min:15,emoji:"🌟🐿️🌟",name:"Ardilla legendaria"}
+];
+var PENGUIN_STAGES=[
+  {min:1,emoji:"🐧",name:"Pingüinito"},
+  {min:3,emoji:"🐧",name:"Pingüino explorador"},
+  {min:6,emoji:"🐧",name:"Pingüino emperador"},
+  {min:10,emoji:"🐧",name:"Pingüino ártico"},
+  {min:15,emoji:"🌟🐧🌟",name:"Pingüino legendario"}
+];
+var DRAGON_STAGES=[
+  {min:1,emoji:"🐉",name:"Cría de dragón"},
+  {min:3,emoji:"🐲",name:"Dragón joven"},
+  {min:6,emoji:"🐉",name:"Dragón de fuego"},
+  {min:10,emoji:"🐲",name:"Dragón ancestral"},
+  {min:15,emoji:"🌟🐉🌟",name:"Dragón cósmico"}
+];
+var UNICORN_STAGES=[
+  {min:1,emoji:"🦄",name:"Unicornio bebé"},
+  {min:3,emoji:"🦄",name:"Unicornio mágico"},
+  {min:6,emoji:"🦄",name:"Unicornio estelar"},
+  {min:10,emoji:"🦄",name:"Unicornio celestial"},
+  {min:15,emoji:"🌟🦄🌟",name:"Unicornio infinito"}
+];
+var PET_MOODS={
+  idle:["Zzz…","Esperando…","💤"],
+  happy:["¡Bien hecho!","¡Eso es!","¡Sigue así!","¡Genial!","¡Crack!"],
+  excited:["¡¡¡INCREÍBLE!!!","🎉🎉🎉","¡¡VAMOS!!","¡¡BOOM!!"],
+  encourage:["Tú puedes…","Estoy aquí contigo","Sin apuro 💜","Un pasito…"],
+  comeback:["¡Volviste! 💜","Te extrañé","¡A retomar!"]
+};
+
+function petStages(){switch(S.petType){case"dog":return DOG_STAGES;case"cat":return CAT_STAGES;case"bird":return BIRD_STAGES;case"cow":return COW_STAGES;case"sheep":return SHEEP_STAGES;case"bear":return BEAR_STAGES;case"plant":return PLANT_STAGES;case"hamster":return HAMSTER_STAGES;case"penguin":return PENGUIN_STAGES;case"dragon":return DRAGON_STAGES;case"unicorn":return UNICORN_STAGES;default:return DOG_STAGES;}}
+function currentPetStage(){
+  var lv=lvFrom(S.xp||0);var stages=petStages();var stage=stages[0];
+  for(var i=0;i<stages.length;i++){if(lv>=stages[i].min)stage=stages[i];}
+  return stage;
+}
+function renderPet(mood){
+  if(!S.petType){$("petArea").hidden=true;return;}
+  $("petArea").hidden=false;
+  var stage=currentPetStage();
+  var sp=$("petSprite");sp.textContent=stage.emoji;
+  if(!S.petNames)S.petNames={};
+  if(S.petType&&!S.petNames[S.petType]){
+    var _dn={dog:"Firulais",cat:"Michi",bird:"Pío",cow:"Lola",sheep:"Lanita",bear:"Teddy",plant:"Brote",hamster:"Bolita",penguin:"Tux",dragon:"Drako",unicorn:"Sparkle"};
+    S.petNames[S.petType]=_dn[S.petType]||"Mi mascota";
+  }
+  $("petName").textContent=(S.petType&&S.petNames[S.petType])||"Mi mascota";
+  $("petStage").textContent="✨ "+stage.name+" · Nivel "+lvFrom(S.xp||0);
+  
+  var moodKey=mood||"idle";
+  var msgs=PET_MOODS[moodKey];
+  $("petMood").textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  renderPetAccessories();renderPetSkills();renderPetColors();applyPetColorFilter();renderPetEnv();
+  
+  sp.className="pet-main";
+  if(moodKey==="happy")setTimeout(function(){sp.classList.add("trick-jump");},50);
+  else if(moodKey==="excited")setTimeout(function(){sp.classList.add("trick-dance");},50);
+  else if(moodKey==="idle")setTimeout(function(){},50);
+}
+function petReact(mood){
+  renderPet(mood);
+  if(mood==="happy"||mood==="excited"){
+    var h=document.createElement("div");h.className="pet-hearts";h.textContent=mood==="excited"?"💖💖💖":"❤️";
+    $("petBubble").appendChild(h);setTimeout(function(){h.remove();},1600);
+  }
+}
+function openPetModal(){
+  $("petNameInput").value="";petPickType="dog";
+  $("pickDog").style.borderColor="var(--accent)";$("pickCat").style.borderColor="var(--border)";
+  $("petModal").classList.add("open");
+}
+var petPickType="dog";
+function bindPet(){
+  function selectPetType(type){
+    petPickType=type;
+    ["pickDog","pickCat","pickBird","pickCow"].forEach(function(id){$(id).style.borderColor=($(id).getAttribute("id")==="pick"+type.charAt(0).toUpperCase()+type.slice(1))?"var(--accent)":"var(--border)";});
+  }
+  $("pickDog").addEventListener("click",function(){selectPetType("dog");});
+  $("pickCat").addEventListener("click",function(){selectPetType("cat");});
+  
+  $("petConfirmBtn").addEventListener("click",function(){
+    S.petType=petPickType;var defaultNames={dog:"Firulais",cat:"Michi",bird:"Pío",cow:"Lola",sheep:"Lanita",bear:"Teddy",plant:"Brote",hamster:"Bolita",penguin:"Tux",dragon:"Drako",unicorn:"Sparkle"};
+    if(!S.petNames)S.petNames={};
+    S.petNames[petPickType]=$("petNameInput").value.trim()||(defaultNames[petPickType]||"Mi mascota");
+    save();$("petModal").classList.remove("open");renderPet("excited");
+  });
+}
+
+
+
+
+// ---- Night mode ----
+function applyNight(on){
+  document.documentElement.setAttribute("data-night",on?"on":"off");
+  $("nightChip").textContent=on?"☀️":"🌙";
+  S.nightMode=on;save();
+}
+
+// ---- Theme system ----
+function applyTheme(th){
+  document.documentElement.setAttribute("data-theme",th==="default"?"":th);
+  document.querySelectorAll(".theme-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-th")===th);});
+  S.theme=th;save();
+}
+function bindTheme(){
+  document.querySelectorAll(".theme-btn").forEach(function(b){
+    b.addEventListener("click",function(){applyTheme(b.getAttribute("data-th"));});
+  });
+}
+
+// ---- Duration pills ----
+function bindDurPills(){
+  document.querySelectorAll("#durPills .pill").forEach(function(p){
+    p.addEventListener("click",function(){selDur=parseInt(p.getAttribute("data-dur"))||0;updPills("durPills","data-dur",p.getAttribute("data-dur"));});
+  });
+}
+
+// ---- History / Calendar ----
+var calYear,calMonth,calView="week",calWeekOffset=0;
+var CAL_MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var CAL_DAYS=["L","M","M","J","V","S","D"];
+
+function initCal(){
+  var d=new Date();calYear=d.getFullYear();calMonth=d.getMonth();
+  renderCal();
+}
+function localDateStr(d){var o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10);}
+function weekStartDate(){
+  var d=new Date();d.setHours(12,0,0,0);
+  var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+calWeekOffset*7);
+  return d;
+}
+function renderWeek(){
+  var start=weekStartDate();
+  var end=new Date(start);end.setDate(end.getDate()+6);
+  $("calTitle").textContent="Semana "+start.getDate()+" "+MONTHS[start.getMonth()]+" – "+end.getDate()+" "+MONTHS[end.getMonth()];
+  var grid=$("calGrid");grid.innerHTML="";
+  CAL_DAYS.forEach(function(dh){var h=document.createElement("div");h.className="cal-header";h.textContent=dh;grid.appendChild(h);});
+  var td=today();var weekTasks=[];var activeDays={};
+  for(var i=0;i<7;i++){
+    var d=new Date(start);d.setDate(d.getDate()+i);
+    var ds=localDateStr(d);
+    var tl=S.tasks.filter(function(t){return t.completedAt===ds;});
+    if(tl.length){activeDays[ds]=1;weekTasks=weekTasks.concat(tl);}
+    var el=document.createElement("div");
+    el.className="cal-day"+(ds===td?" today":"")+(tl.length?" has-tasks":"");
+    var num=document.createElement("span");num.className="cal-day-num";num.textContent=d.getDate();el.appendChild(num);
+    if(tl.length){var dots=document.createElement("div");dots.className="cal-dots";for(var j=0;j<Math.min(tl.length,3);j++){var dot=document.createElement("div");dot.className="cal-dot";dots.appendChild(dot);}el.appendChild(dots);}
+    (function(ds2,tl2){el.addEventListener("click",function(){showDayDetail(ds2,tl2);});})(ds,tl);
+    grid.appendChild(el);
+  }
+  var totalMin=weekTasks.reduce(function(s,t){return s+(t.duration||0);},0);
+  var totalSpent=weekTasks.reduce(function(s,t){return s+(t.amount!=null&&!t.skipped?Number(t.amount):0);},0);
+  var dAct=Object.keys(activeDays).length;
+  var pctW=Math.round(dAct/7*100);
+  var html="<div class='cal-stat'><div class='cal-stat-num'>"+weekTasks.length+"</div><div class='cal-stat-label'>Tareas</div></div>";
+  html+="<div class='cal-stat'><div class='cal-stat-num'>"+dAct+"/7</div><div class='cal-stat-label'>Días activos</div></div>";
+  html+="<div class='cal-stat'><div class='cal-stat-num'>"+fmtDur(totalMin)+"</div><div class='cal-stat-label'>Tiempo</div></div>";
+  if(totalSpent>0){html+="<div class='cal-stat'><div class='cal-stat-num'>$"+totalSpent.toLocaleString("es-CL")+"</div><div class='cal-stat-label'>Gastado</div></div>";}
+  html+="<div style='width:100%;margin-top:8px;'><div style='font-size:10px;color:var(--text2);font-weight:700;margin-bottom:4px;text-align:center;'>Progreso de la semana: "+pctW+"%</div><div class='tp-track'><div class='tp-fill' style='width:"+pctW+"%'></div></div></div>";
+  $("calStats").innerHTML=html;
+}
+function updCalViewPills(){
+  $("calViewMonth").classList.toggle("active",calView==="month");
+  $("calViewWeek").classList.toggle("active",calView==="week");
+}
+function renderCal(){
+  if(calView==="week"){renderWeek();return;}
+  $("calTitle").textContent=CAL_MONTHS[calMonth]+" "+calYear;
+  var grid=$("calGrid");grid.innerHTML="";
+  // Headers
+  CAL_DAYS.forEach(function(d){var h=document.createElement("div");h.className="cal-header";h.textContent=d;grid.appendChild(h);});
+  // Days
+  var first=new Date(calYear,calMonth,1);var startDay=(first.getDay()+6)%7; // Monday=0
+  var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var td=today();
+  for(var i=0;i<startDay;i++){var e=document.createElement("div");e.className="cal-day empty";grid.appendChild(e);}
+  for(var d=1;d<=daysInMonth;d++){
+    var el=document.createElement("div");
+    var dateStr=calYear+"-"+String(calMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var tasksOnDay=S.tasks.filter(function(t){return t.completedAt===dateStr;});
+    el.className="cal-day"+(dateStr===td?" today":"")+(tasksOnDay.length?" has-tasks":"");
+    var num=document.createElement("span");num.className="cal-day-num";num.textContent=d;el.appendChild(num);
+    if(tasksOnDay.length){
+      var dots=document.createElement("div");dots.className="cal-dots";
+      for(var j=0;j<Math.min(tasksOnDay.length,3);j++){var dot=document.createElement("div");dot.className="cal-dot";dots.appendChild(dot);}
+      el.appendChild(dots);
+    }
+    (function(ds,tl){
+      el.addEventListener("click",function(){showDayDetail(ds,tl);});
+    })(dateStr,tasksOnDay);
+    grid.appendChild(el);
+  }
+  renderCalStats();
+}
+function showDayDetail(dateStr,tasks){
+  var dd=$("dayDetail");
+  if(!tasks.length){dd.innerHTML="<div class='day-detail'><p style='font-size:12px;color:var(--text2);'>Sin tareas completadas este día.</p></div>";return;}
+  var html="<div class='day-detail'><h3>"+fmtDate(dateStr)+" — "+tasks.length+" tarea(s)</h3>";
+  tasks.forEach(function(t){
+    var durText=t.duration?fmtDur(t.duration):"—";
+    var amtText=(t.amount!=null&&!t.skipped)?(" · 💵 $"+Number(t.amount).toLocaleString("es-CL")):"";
+    html+="<div class='dd-item'><span class='dd-name'>"+esc(t.title)+"</span><span class='dd-meta'>⏱ "+durText+(t.recur?" · "+recurLabel(t.recur):"")+amtText+"</span></div>";
+  });
+  html+="</div>";dd.innerHTML=html;
+}
+function renderCalStats(){
+  var monthStr=calYear+"-"+String(calMonth+1).padStart(2,"0");
+  var monthTasks=S.tasks.filter(function(t){return t.completedAt&&t.completedAt.startsWith(monthStr);});
+  var totalMin=monthTasks.reduce(function(s,t){return s+(t.duration||0);},0);
+  var totalSpent=monthTasks.reduce(function(s,t){return s+(t.amount!=null&&!t.skipped?Number(t.amount):0);},0);
+  var activeDays={};monthTasks.forEach(function(t){activeDays[t.completedAt]=true;});
+  var html="<div class='cal-stat'><div class='cal-stat-num'>"+monthTasks.length+"</div><div class='cal-stat-label'>Tareas</div></div>";
+  html+="<div class='cal-stat'><div class='cal-stat-num'>"+Object.keys(activeDays).length+"</div><div class='cal-stat-label'>Días activos</div></div>";
+  html+="<div class='cal-stat'><div class='cal-stat-num'>"+fmtDur(totalMin)+"</div><div class='cal-stat-label'>Tiempo total</div></div>";
+  if(totalSpent>0){html+="<div class='cal-stat' style='min-width:100%;margin-top:6px;padding-top:8px;border-top:1px solid var(--border);'><div class='cal-stat-num'>$"+totalSpent.toLocaleString("es-CL")+"</div><div class='cal-stat-label'>💰 Total gastado este mes</div></div>";}
+  $("calStats").innerHTML=html;
+}
+function fmtDur(min){
+  if(!min||min===0)return"—";
+  if(min<60)return min+"min";
+  var h=Math.floor(min/60);var m=min%60;
+  return m?h+"h "+m+"m":h+"h";
+}
+
+
+
+// ---- Voice input ----
+var voiceRecog=null,voiceActive=false;
+function initVoice(){
+  if(!("webkitSpeechRecognition" in window)&&!("SpeechRecognition" in window)){$("voiceBtn").hidden=true;return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  voiceRecog=new SR();voiceRecog.lang="es-CL";voiceRecog.continuous=false;voiceRecog.interimResults=false;
+  voiceRecog.onresult=function(e){
+    var text=e.results[0][0].transcript.trim();
+    if(text){
+      S.tasks.push({id:uid(),title:text,effort:"media",steps:[],hist:0,done:false,deadline:null,recur:null,recurSource:null,createdAt:today(),postpones:0,duration:30,completedAt:null});
+      S.focusId=S.tasks[S.tasks.length-1].id;save();render();
+      $("voiceStatus").textContent="✅ "+text;$("voiceStatus").classList.add("show");
+      setTimeout(function(){$("voiceStatus").classList.remove("show");},2500);
+      petReact("happy");
+    }
+    stopVoice();
+  };
+  voiceRecog.onerror=function(e){
+    $("voiceStatus").textContent="No te escuché. Intenta de nuevo.";$("voiceStatus").classList.add("show");
+    setTimeout(function(){$("voiceStatus").classList.remove("show");},2500);
+    stopVoice();
+  };
+  voiceRecog.onend=function(){stopVoice();};
+}
+function startVoice(){
+  if(!voiceRecog)return;voiceActive=true;
+  $("voiceBtn").classList.add("recording");$("voiceStatus").textContent="🎤 Escuchando… di tu tarea";$("voiceStatus").classList.add("show");
+  try{voiceRecog.start();}catch(e){stopVoice();}
+}
+function stopVoice(){
+  voiceActive=false;$("voiceBtn").classList.remove("recording");
+  try{voiceRecog.stop();}catch(e){}
+}
+function bindVoice(){
+  $("voiceBtn").addEventListener("click",function(){
+    if(voiceActive){stopVoice();$("voiceStatus").classList.remove("show");}
+    else startVoice();
+  });
+}
+
+// ---- Pet accessories & skills ----
+var ACCESSORIES_HEAD=["🎩","👑","🎀","🧢","🎓","💎","🌸","⭐","🎪","🪄","🎭","🦋"];
+var ACCESSORIES_BODY=["🧣","🎒","🦸","🏅","🎖","🛡","🗡","🎸","📚","🔮","💼","🎯"];
+var SKILLS=["Sentarse","Pararse en dos patas","Dar la pata","Hacerse el muerto","Rodar por el piso","Girar en círculos","Saltar alto","Hacer reverencia","Guiñar el ojo","Bailar cumbia","Cabezazo cariñoso","Correr en zigzag","Esconderse","Estirarse como yoga","Aplaudir","Hacer beatbox","Meditar 🧘","Hipnotizar","Levitar","Teletransportarse","Ladrar en morse","Hacer moonwalk","Ronronear en armonía","Rodar como pelota","Saludar militar","Hacer la croqueta","Bailar breakdance","Congelarse en pose","Dar tres vueltas","Encogerse de hombros","Silbar una tonada","Hacer malabares","Practicar yoga avanzado","Dar un salto mortal","Posar para foto"];
+var PET_SOUNDS={dog:"¡GUAU GUAU!",cat:"¡MIAAAU!",bird:"¡PÍO PÍO!",cow:"¡MUUUU!",sheep:"¡BEEEE!",bear:"¡GRRR!",plant:"¡FLORECER!",hamster:"¡SQUIK!",penguin:"¡HONK!",dragon:"¡ROAAAR!",unicorn:"¡BRILLAR!"};
+
+var PET_COLORS=[
+  {id:"gold",label:"Dorado",emoji:"✨",filter:"sepia(0.7) saturate(3) hue-rotate(-15deg) brightness(1.1)"},
+  {id:"emerald",label:"Esmeralda",emoji:"💚",filter:"sepia(0.6) saturate(4) hue-rotate(70deg)"},
+  {id:"sapphire",label:"Zafiro",emoji:"💙",filter:"sepia(0.6) saturate(4) hue-rotate(180deg)"},
+  {id:"ruby",label:"Rubí",emoji:"❤️",filter:"sepia(0.6) saturate(4) hue-rotate(-60deg)"},
+  {id:"amethyst",label:"Amatista",emoji:"💜",filter:"sepia(0.6) saturate(4) hue-rotate(240deg)"},
+  {id:"rainbow",label:"Arcoíris",emoji:"🌈",filter:"saturate(2.5) hue-rotate(0deg)",animated:true}
+];
+
+function maybeUnlockAccessory(){
+  if(!S.petAccessories)S.petAccessories=[];
+  if(!S.petSkills)S.petSkills=[];
+  if(!S.petColors)S.petColors=[];
+  // 30% chance to unlock something on task completion
+  if(Math.random()>0.3)return null;
+  var roll=Math.random();
+  if(roll<0.45){
+    var available=SKILLS.filter(function(s){return S.petSkills.indexOf(s)===-1;});
+    if(!available.length)return null;
+    var skill=available[Math.floor(Math.random()*available.length)];
+    S.petSkills.push(skill);save();
+    return{type:"skill",item:skill};
+  }else if(roll<0.8){
+    var allAcc=ACCESSORIES_HEAD.concat(ACCESSORIES_BODY);
+    var available=allAcc.filter(function(a){return S.petAccessories.indexOf(a)===-1;});
+    if(!available.length)return null;
+    var acc=available[Math.floor(Math.random()*available.length)];
+    S.petAccessories.push(acc);save();
+    return{type:"accessory",item:acc};
+  }else{
+    var availableColors=PET_COLORS.filter(function(cc){return S.petColors.indexOf(cc.id)===-1;});
+    if(!availableColors.length)return null;
+    var color=availableColors[Math.floor(Math.random()*availableColors.length)];
+    S.petColors.push(color.id);save();
+    return{type:"color",item:color.label+" "+color.emoji,colorId:color.id};
+  }
+}
+
+function renderPetAccessories(){
+  if(!S.petAccessories||!S.petAccessories.length){$("petAccHead").textContent="";$("petAccBody").textContent="";return;}
+  // Show last head and body accessory
+  var heads=S.petAccessories.filter(function(a){return ACCESSORIES_HEAD.indexOf(a)!==-1;});
+  var bodies=S.petAccessories.filter(function(a){return ACCESSORIES_BODY.indexOf(a)!==-1;});
+  $("petAccHead").textContent=heads.length?heads[heads.length-1]:"";
+  $("petAccBody").textContent=bodies.length?bodies[bodies.length-1]:"";
+}
+
+function renderPetSkills(){
+  if(!S.petSkills||!S.petSkills.length){$("petSkills").innerHTML="";return;}
+  var html="";var show=S.petSkills.slice(-5);
+  show.forEach(function(sk){html+='<span class="pet-skill">'+sk+'</span>';});
+  if(S.petSkills.length>5)html+='<span class="pet-skill">+' +(S.petSkills.length-5)+ ' más</span>';
+  $("petSkills").innerHTML=html;
+}
+function renderPetColors(){
+  var wrap=$("petColors");if(!wrap)return;
+  if(!S.petColors||!S.petColors.length){wrap.innerHTML="";return;}
+  var html="";
+  html+='<button class="color-dot'+(!S.activePetColor?" active":"")+'" data-c="" title="Color original" style="background:var(--surface2);">⭘</button>';
+  S.petColors.forEach(function(id){
+    var cc=PET_COLORS.find(function(x){return x.id===id;});if(!cc)return;
+    html+='<button class="color-dot'+(S.activePetColor===id?" active":"")+'" data-c="'+id+'" title="'+cc.label+'">'+cc.emoji+'</button>';
+  });
+  wrap.innerHTML=html;
+  wrap.querySelectorAll(".color-dot").forEach(function(b){
+    b.addEventListener("click",function(){S.activePetColor=b.getAttribute("data-c")||null;save();applyPetColorFilter();renderPetColors();});
+  });
+}
+function applyPetColorFilter(){
+  var sp=$("petSprite");if(!sp)return;
+  if(!S.activePetColor){sp.style.filter="";return;}
+  var cc=PET_COLORS.find(function(x){return x.id===S.activePetColor;});
+  sp.style.filter=cc?cc.filter:"";
+}
+
+
+// ---- Pet unlock system ----
+var PET_UNLOCKS=[
+  {type:"dog",level:1,emoji:"🐕",name:"Perrito"},
+  {type:"cat",level:1,emoji:"🐈",name:"Gatito"},
+  {type:"bird",level:3,emoji:"🥚",name:"Avecita"},
+  {type:"hamster",level:4,emoji:"🐹",name:"Hámster"},
+  {type:"plant",level:5,emoji:"🌱",name:"Plantita"},
+  {type:"cow",level:6,emoji:"🐄",name:"Vaquita"},
+  {type:"penguin",level:7,emoji:"🐧",name:"Pingüinito"},
+  {type:"sheep",level:9,emoji:"🐏",name:"Ovejita"},
+  {type:"bear",level:11,emoji:"🐻",name:"Osito"},
+  {type:"dragon",level:13,emoji:"🐉",name:"Dragón"},
+  {type:"unicorn",level:15,emoji:"🦄",name:"Unicornio"}
+];
+
+function unlockedPets(){
+  var lv=lvFrom(S.xp||0);
+  return PET_UNLOCKS.filter(function(p){return p.level<=lv;});
+}
+function checkNewUnlocks(){
+  if(!S.unlockedPetTypes)S.unlockedPetTypes=["dog","cat"];
+  var lv=lvFrom(S.xp||0);
+  PET_UNLOCKS.forEach(function(p){
+    if(p.level<=lv&&S.unlockedPetTypes.indexOf(p.type)===-1){
+      S.unlockedPetTypes.push(p.type);save();
+      showUnlockModal(p);
+    }
+  });
+  renderPetSwitch();
+}
+function showUnlockModal(pet){
+  $("unlockEmoji").textContent=pet.emoji;
+  $("unlockTitle").textContent="¡"+pet.name+" desbloqueado/a!";
+  $("unlockSub").textContent="Alcanzaste nivel "+pet.level+". Ahora puedes elegir esta mascota.";
+  $("unlockModal").classList.add("open");megaConfetti();playUnlockSound();
+}
+function renderPetSwitch(){
+  var wrap=$("petSwitch");wrap.innerHTML="";
+  if(!S.unlockedPetTypes)S.unlockedPetTypes=["dog","cat"];
+  PET_UNLOCKS.forEach(function(p){
+    var btn=document.createElement("button");
+    var unlocked=S.unlockedPetTypes.indexOf(p.type)!==-1;
+    btn.className="pet-sw-btn"+(unlocked?" unlocked":"")+(S.petType===p.type?" active":"")+(unlocked?"":" locked");
+    // Hidden pets show only "?" - no spoilers!
+    btn.textContent=unlocked?p.emoji:"❓";
+    btn.title=unlocked?p.name:"??? · Nivel "+p.level;
+    if(unlocked){
+      btn.addEventListener("click",function(){
+        S.petType=p.type;save();renderPet("happy");renderPetSwitch();
+      });
+    }
+    wrap.appendChild(btn);
+  });
+}
+
+
+
+// ---- Sound effects (Web Audio API) ----
+var audioCtx=null;
+function getAudio(){
+  if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+  return audioCtx;
+}
+function playTone(freq,dur,type,vol){
+  var ctx=getAudio();if(!ctx)return;
+  var o=ctx.createOscillator();var g=ctx.createGain();
+  o.connect(g);g.connect(ctx.destination);
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.value=vol||0.15;
+  g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+  o.start(ctx.currentTime);o.stop(ctx.currentTime+dur);
+}
+function playStepSound(){
+  playTone(523,0.1,"sine",0.12);
+  setTimeout(function(){playTone(659,0.1,"sine",0.12);},80);
+  setTimeout(function(){playTone(784,0.15,"sine",0.12);},160);
+}
+function playTaskSound(){
+  playTone(523,0.12,"sine",0.15);
+  setTimeout(function(){playTone(659,0.12,"sine",0.15);},100);
+  setTimeout(function(){playTone(784,0.12,"sine",0.15);},200);
+  setTimeout(function(){playTone(1047,0.25,"sine",0.18);},300);
+  setTimeout(function(){playTone(1319,0.3,"sine",0.15);},420);
+}
+function playLevelUpSound(){
+  var notes=[523,659,784,1047,1319,1568];
+  notes.forEach(function(n,i){setTimeout(function(){playTone(n,0.15,"sine",0.13);},i*80);});
+}
+function playTimerDoneSound(){
+  playTone(880,0.2,"triangle",0.12);
+  setTimeout(function(){playTone(1100,0.3,"triangle",0.15);},200);
+}
+function playPetTapSound(){
+  var petSounds={
+    dog:[300,350],cat:[600,650],plant:[400,500],bird:[900,1100],
+    hamster:[800,900],cow:[200,250],penguin:[500,600],
+    sheep:[400,450],bear:[180,220],dragon:[150,200],unicorn:[700,900]
+  };
+  var freqs=petSounds[S.petType]||petSounds.dog;
+  playTone(freqs[0],0.15,"sawtooth",0.08);
+  setTimeout(function(){playTone(freqs[1],0.2,"sawtooth",0.06);},120);
+}
+function playUnlockSound(){
+  var notes=[440,554,659,880,1047,1319];
+  notes.forEach(function(n,i){setTimeout(function(){playTone(n,0.2,"sine",0.12);},i*100);});
+}
+function playXpLossSound(){
+  playTone(300,0.2,"sawtooth",0.08);
+  setTimeout(function(){playTone(200,0.3,"sawtooth",0.06);},150);
+}
+
+
+// ---- Per-trick sound effects ----
+function playTrickSound(anim){
+  var ctx=getAudio();if(!ctx)return;
+  switch(anim){
+    case "trick-jump":
+      playTone(400,0.08,"sine",0.12);setTimeout(function(){playTone(600,0.08,"sine",0.14);},80);setTimeout(function(){playTone(800,0.15,"sine",0.12);},160);
+      break;
+    case "trick-spin":
+      for(var i=0;i<6;i++){(function(i){setTimeout(function(){playTone(400+i*80,0.08,"sine",0.1);},i*60);})(i);}
+      break;
+    case "trick-sit":
+      playTone(500,0.12,"sine",0.1);setTimeout(function(){playTone(350,0.2,"sine",0.08);},120);
+      break;
+    case "trick-dance":
+      [440,520,440,520,660,520].forEach(function(f,i){setTimeout(function(){playTone(f,0.1,"square",0.06);},i*120);});
+      break;
+    case "trick-flip":
+      playTone(300,0.05,"sine",0.1);setTimeout(function(){playTone(500,0.05,"sine",0.12);},60);setTimeout(function(){playTone(700,0.05,"sine",0.14);},120);setTimeout(function(){playTone(900,0.15,"sine",0.12);},180);
+      break;
+    case "trick-stretch":
+      playTone(250,0.3,"sine",0.08);setTimeout(function(){playTone(300,0.4,"sine",0.06);},200);
+      break;
+    case "trick-sleep":
+      playTone(200,0.4,"sine",0.06);setTimeout(function(){playTone(180,0.5,"sine",0.04);},400);setTimeout(function(){playTone(160,0.6,"sine",0.03);},800);
+      break;
+    case "trick-standup":
+      playTone(300,0.1,"sine",0.1);setTimeout(function(){playTone(450,0.1,"sine",0.12);},100);setTimeout(function(){playTone(600,0.2,"sine",0.14);},200);
+      break;
+    case "trick-roll":
+      for(var i=0;i<8;i++){(function(i){setTimeout(function(){playTone(300+Math.sin(i)*100,0.06,"triangle",0.08);},i*70);})(i);}
+      break;
+    case "trick-dead":
+      playTone(400,0.15,"sine",0.1);setTimeout(function(){playTone(300,0.15,"sine",0.08);},150);setTimeout(function(){playTone(200,0.3,"sine",0.06);},300);
+      break;
+    case "trick-shake":
+      for(var i=0;i<5;i++){(function(i){setTimeout(function(){playTone(500+Math.random()*200,0.05,"square",0.06);},i*80);})(i);}
+      break;
+    case "trick-grow":
+      [200,250,300,350,400,500].forEach(function(f,i){setTimeout(function(){playTone(f,0.12,"sine",0.08+i*0.01);},i*80);});
+      break;
+    case "trick-shrink":
+      [500,400,350,300,250,200].forEach(function(f,i){setTimeout(function(){playTone(f,0.1,"sine",0.1-i*0.01);},i*70);});
+      break;
+    case "trick-wobble":
+      [350,400,350,400,380].forEach(function(f,i){setTimeout(function(){playTone(f,0.08,"triangle",0.08);},i*100);});
+      break;
+    case "trick-float":
+      [300,400,500,600,700,600,500].forEach(function(f,i){setTimeout(function(){playTone(f,0.15,"sine",0.06);},i*120);});
+      break;
+    case "trick-headbang":
+      for(var i=0;i<4;i++){(function(i){setTimeout(function(){playTone(200,0.06,"sawtooth",0.08);playTone(250,0.06,"sawtooth",0.06);},i*120);})(i);}
+      break;
+    case "trick-peek":
+      playTone(500,0.08,"sine",0.08);setTimeout(function(){playTone(400,0.1,"sine",0.06);},200);setTimeout(function(){playTone(450,0.08,"sine",0.08);},500);setTimeout(function(){playTone(550,0.1,"sine",0.1);},800);
+      break;
+    case "trick-wink":
+      playTone(600,0.08,"sine",0.1);setTimeout(function(){playTone(700,0.12,"sine",0.08);},150);
+      break;
+    default:
+      playPetTapSound();
+  }
+}
+
+// ---- Animal voice sounds ----
+function playAnimalVoice(){
+  var ctx=getAudio();if(!ctx)return;
+  switch(S.petType){
+    case "dog":
+      playTone(250,0.12,"sawtooth",0.1);setTimeout(function(){playTone(300,0.15,"sawtooth",0.12);},150);setTimeout(function(){playTone(250,0.12,"sawtooth",0.1);},350);
+      break;
+    case "cat":
+      playTone(500,0.08,"sine",0.1);setTimeout(function(){playTone(600,0.2,"sine",0.08);},80);setTimeout(function(){playTone(550,0.35,"sine",0.06);},250);
+      break;
+    case "bird":
+      playTone(1200,0.06,"sine",0.1);setTimeout(function(){playTone(1400,0.06,"sine",0.1);},80);setTimeout(function(){playTone(1100,0.08,"sine",0.08);},160);setTimeout(function(){playTone(1300,0.1,"sine",0.08);},250);
+      break;
+    case "cow":
+      playTone(150,0.3,"sawtooth",0.08);setTimeout(function(){playTone(180,0.5,"sawtooth",0.06);},250);
+      break;
+    case "sheep":
+      playTone(400,0.1,"sawtooth",0.08);setTimeout(function(){playTone(500,0.25,"sawtooth",0.07);},100);
+      break;
+    case "bear":
+      playTone(120,0.2,"sawtooth",0.1);setTimeout(function(){playTone(100,0.3,"sawtooth",0.08);},200);
+      break;
+    case "plant":
+      [500,600,700,800].forEach(function(f,i){setTimeout(function(){playTone(f,0.15,"sine",0.05);},i*100);});
+      break;
+    case "hamster":
+      playTone(900,0.05,"sine",0.1);setTimeout(function(){playTone(1000,0.05,"sine",0.1);},60);setTimeout(function(){playTone(950,0.08,"sine",0.08);},130);
+      break;
+    case "penguin":
+      playTone(400,0.1,"square",0.06);setTimeout(function(){playTone(500,0.15,"square",0.08);},120);
+      break;
+    case "dragon":
+      playTone(100,0.15,"sawtooth",0.12);setTimeout(function(){playTone(80,0.2,"sawtooth",0.1);},150);setTimeout(function(){playTone(150,0.1,"sawtooth",0.08);for(var i=0;i<3;i++){setTimeout(function(){playTone(200+Math.random()*300,0.03,"sawtooth",0.04);},i*40);}},300);
+      break;
+    case "unicorn":
+      [700,900,1100,1300,1100,900].forEach(function(f,i){setTimeout(function(){playTone(f,0.12,"sine",0.06);},i*70);});
+      break;
+    default:
+      playPetTapSound();
+  }
+}
+
+// ---- Pet environments ----
+var PET_ENVS={
+  dog:{env:"house",items:["🦴","🎾","🏠","🐾"]},
+  cat:{env:"house",items:["🧶","📦","🐟","🐾"]},
+  plant:{env:"garden",items:["🌸","🌿","☀️","💧"]},
+  bird:{env:"sky",items:["☁️","🌤️","🌈","🪶"]},
+  hamster:{env:"house",items:["🛞","🌻","🥜","🌰"]},
+  cow:{env:"garden",items:["🌾","🌻","🔔","🍃"]},
+  penguin:{env:"water",items:["❄️","🧊","🌊","⛄"]},
+  sheep:{env:"garden",items:["🌿","🍀","🌸","☁️"]},
+  bear:{env:"garden",items:["🌲","🍯","🐝","🍄"]},
+  dragon:{env:"fire",items:["🔥","💎","⚔️","🏰"]},
+  unicorn:{env:"magic",items:["✨","🌈","💫","🦋"]}
+};
+
+var TAP_REACTIONS=[
+  {anim:"trick-jump",dur:700,label:"¡Salta!"},
+  {anim:"trick-spin",dur:800,label:"¡Gira!"},
+  {anim:"trick-sit",dur:1200,label:"¡Sentado!"},
+  {anim:"trick-dance",dur:1000,label:"¡Baila!"},
+  {anim:"trick-flip",dur:600,label:"¡Voltereta!"},
+  {anim:"trick-stretch",dur:1500,label:"¡Se estira!"},
+  {anim:"trick-sleep",dur:2500,label:"Zzz…durmiendo"},
+  {anim:"trick-standup",dur:1400,label:"¡En dos patas!"},
+  {anim:"trick-roll",dur:1200,label:"¡Rueda!"},
+  {anim:"trick-dead",dur:2000,label:"¡Se hace el muerto!"},
+  {anim:"trick-shake",dur:800,label:"¡Se sacude!"},
+  {anim:"trick-grow",dur:1200,label:"¡Crece!"},
+  {anim:"trick-shrink",dur:1000,label:"¡Se encoge!"},
+  {anim:"trick-wobble",dur:1000,label:"¡Tambalea!"},
+  {anim:"trick-float",dur:1800,label:"¡Levita!"},
+  {anim:"trick-headbang",dur:800,label:"¡Cabezazo!"},
+  {anim:"trick-peek",dur:1500,label:"¡Se esconde!"},
+  {anim:"trick-wink",dur:1000,label:"¡Guiña!"}
+];
+var PET_TAP_PHRASES={
+  dog:["¡Guau!","*mueve la cola*","*jadea feliz*","¡Woof!","*te lame*"],
+  cat:["*ronronea*","Mrrr…","*se estira*","*parpadea lento*","Prrrr"],
+  plant:["*crece un poco*","*brilla*","*se mece*","*florece*","*fotosíntesis*"],
+  bird:["*aletea*","¡Pío!","*canta*","*infla el pecho*","*ladea la cabeza*"],
+  hamster:["*gira en su rueda*","¡Squik!","*se para en dos patas*","*llena cachetes*","*corre rápido*"],
+  cow:["*mastica pasto*","Muuu~","*mueve la cola*","*te mira tranquila*","*campanita suena*"],
+  penguin:["*se desliza*","¡Honk!","*aletea*","*se inclina*","*patina*"],
+  sheep:["*beeee*","*se sacude la lana*","*da un saltito*","*te mira tierna*","*mastica trébol*"],
+  bear:["*gruñe suave*","*se rasca*","*se para en dos patas*","*bosteza*","*huele miel*"],
+  dragon:["*escupe chispas*","¡Roar!","*abre las alas*","*humo por la nariz*","*ruge suave*"],
+  unicorn:["*brilla el cuerno*","✨","*galopa en el aire*","*arcoíris*","*magia~*"]
+};
+
+function renderPetEnv(){
+  var type=S.petType||"dog";
+  var env=PET_ENVS[type]||PET_ENVS.dog;
+  $("petBg").setAttribute("data-env",env.env);
+  for(var i=0;i<4;i++){
+    var el=$("envE"+(i+1));
+    if(el)el.textContent=env.items[i]||"";
+  }
+}
+
+function onPetTap(){
+  var sp=$("petSprite");
+  var trick=TAP_REACTIONS[Math.floor(Math.random()*TAP_REACTIONS.length)];
+  // Remove all trick classes
+  TAP_REACTIONS.forEach(function(t){sp.classList.remove(t.anim);});
+  TRICKS.forEach(function(t){sp.classList.remove(t);});
+  void sp.offsetWidth;
+  sp.classList.add(trick.anim);
+  setTimeout(function(){sp.classList.remove(trick.anim);},trick.dur);
+  // Action label
+  var lbl=$("petActionLabel");lbl.textContent=trick.label;lbl.classList.remove("show");
+  void lbl.offsetWidth;lbl.classList.add("show");
+  setTimeout(function(){lbl.classList.remove("show");},2200);
+  // Zzz for sleep trick
+  if(trick.anim==="trick-sleep"){
+    var zzz=$("petZzz");zzz.classList.remove("show");void zzz.offsetWidth;zzz.classList.add("show");
+    setTimeout(function(){zzz.classList.remove("show");},2500);
+  }
+  // Play trick-specific sound
+  playTrickSound(trick.anim);
+  // Animal voice after a short delay
+  setTimeout(function(){playAnimalVoice();},trick.dur*0.5);
+  // Speech bubble
+  var phrases=PET_TAP_PHRASES[S.petType]||PET_TAP_PHRASES.dog;
+  var phrase=phrases[Math.floor(Math.random()*phrases.length)];
+  var speech=$("petSpeech");
+  speech.textContent=phrase;speech.classList.add("show");
+  setTimeout(function(){speech.classList.remove("show");},1800);
+}
+
+// ---- Pet found items (visual) ----
+var FOUND_ITEMS={
+  dog:["🦴","🎾","🧦","🥏","🌭","🧸","🎁","🦮"],
+  cat:["🧶","🐟","🥛","📦","🪶","🐭","🎀","🧸"],
+  bird:["🪱","🌻","🍒","🥜","🪺","🌾","💎","🪶"],
+  cow:["🌾","🥕","🍎","🌻","🔔","🥛","🌿","🍀"],
+  sheep:["🌿","🧶","🍀","🌸","🔔","🧣","🌾","☁️"],
+  bear:["🍯","🐟","🫐","🍎","🌲","🧸","🐝","🍄"],
+  plant:["💧","☀️","🌸","🍃","🪱","🌈","🦋","🍂"],
+  hamster:["🌻","🥜","🧀","🌰","🎡","🛞","🍿","🌾"],
+  penguin:["🐟","🧊","❄️","🦐","🌊","🐙","⛄","🎣"],
+  dragon:["💎","🔥","⚔️","🏰","📜","🪙","🗝️","🧪"],
+  unicorn:["🌈","⭐","💫","🔮","🦋","🌸","💜","✨"]
+};
+function showFoundItem(){
+  var items=FOUND_ITEMS[S.petType]||FOUND_ITEMS.dog;
+  var item=items[Math.floor(Math.random()*items.length)];
+  var el=$("petFoundItem");el.textContent=item;el.classList.remove("show");
+  void el.offsetWidth;el.classList.add("show");
+  setTimeout(function(){el.classList.remove("show");},2500);
+  return item;
+}
+
+
+// ---- Skills → visible animations ----
+var SKILL_ANIMS={
+  "Sentarse":"trick-sit","Pararse en dos patas":"trick-standup","Dar la pata":"trick-wink",
+  "Hacerse el muerto":"trick-dead","Rodar por el piso":"trick-roll","Girar en círculos":"trick-spin",
+  "Saltar alto":"trick-jump","Hacer reverencia":"trick-sit","Guiñar el ojo":"trick-wink",
+  "Bailar cumbia":"trick-dance","Cabezazo cariñoso":"trick-headbang","Correr en zigzag":"trick-shake",
+  "Esconderse":"trick-peek","Estirarse como yoga":"trick-stretch","Aplaudir":"trick-wobble",
+  "Hacer beatbox":"trick-headbang","Meditar 🧘":"trick-float","Hipnotizar":"trick-spin",
+  "Levitar":"trick-float","Teletransportarse":"trick-shrink",
+  "Ladrar en morse":"trick-headbang","Hacer moonwalk":"trick-wobble","Ronronear en armonía":"trick-stretch",
+  "Rodar como pelota":"trick-roll","Saludar militar":"trick-standup","Hacer la croqueta":"trick-roll",
+  "Bailar breakdance":"trick-spin","Congelarse en pose":"trick-sit","Dar tres vueltas":"trick-spin",
+  "Encogerse de hombros":"trick-shrink","Silbar una tonada":"trick-wobble","Hacer malabares":"trick-jump",
+  "Practicar yoga avanzado":"trick-stretch","Dar un salto mortal":"trick-flip","Posar para foto":"trick-sit"
+};
+function clearPetAnims(sp){
+  TAP_REACTIONS.forEach(function(t){sp.classList.remove(t.anim);});
+  TRICKS.forEach(function(t){sp.classList.remove(t);});
+}
+function performSkillAnim(skillName){
+  var sp=$("petSprite");
+  var anim=SKILL_ANIMS[skillName]||TRICKS[Math.floor(Math.random()*TRICKS.length)];
+  clearPetAnims(sp);void sp.offsetWidth;
+  sp.classList.add(anim);
+  playTrickSound(anim);
+  var lbl=$("petActionLabel");lbl.textContent="¡"+skillName+"!";
+  lbl.classList.remove("show");void lbl.offsetWidth;lbl.classList.add("show");
+  setTimeout(function(){lbl.classList.remove("show");},2200);
+  setTimeout(function(){sp.classList.remove(anim);},1600);
+}
+
+// ---- Pet tricks (full task completion) ----
+var TRICKS=["trick-sit","trick-spin","trick-jump","trick-dance","trick-flip","trick-stretch","trick-standup","trick-roll","trick-shake","trick-grow","trick-float","trick-wobble"];
+
+function petDoTrick(){
+  var sp=$("petSprite");
+  var trick,skillName=null;
+  var learned=(S.petSkills||[]).filter(function(k){return SKILL_ANIMS[k];});
+  if(learned.length&&Math.random()<0.7){
+    skillName=learned[Math.floor(Math.random()*learned.length)];
+    trick=SKILL_ANIMS[skillName];
+  }else{
+    trick=TRICKS[Math.floor(Math.random()*TRICKS.length)];
+  }
+  clearPetAnims(sp);
+  void sp.offsetWidth;
+  sp.classList.add(trick);
+  playTrickSound(trick);
+  if(skillName){
+    var lbl=$("petActionLabel");lbl.textContent="¡"+skillName+"!";
+    lbl.classList.remove("show");void lbl.offsetWidth;lbl.classList.add("show");
+    setTimeout(function(){lbl.classList.remove("show");},2200);
+  }
+  // Show sound speech bubble + play voice
+  var sound=PET_SOUNDS[S.petType]||"¡YAY!";
+  var speech=$("petSpeech");
+  speech.textContent=sound;speech.classList.add("show");
+  playAnimalVoice();
+  setTimeout(function(){speech.classList.remove("show");},2000);
+  setTimeout(function(){sp.classList.remove(trick);},1500);
+  // Show found item visually
+  showFoundItem();
+  // Maybe unlock something
+  checkNewUnlocks();
+  var unlock=maybeUnlockAccessory();
+  if(unlock){
+    setTimeout(function(){
+      var petN=(S.petType&&S.petNames&&S.petNames[S.petType])||"Tu mascota";
+        var accMsgs={
+          dog:[petN+" encontró "+unlock.item+" olfateando por ahí!",petN+" desenterró "+unlock.item+" en el patio!","¡"+petN+" movió la colita y apareció "+unlock.item+"!"],
+          cat:[petN+" encontró "+unlock.item+" dentro de una caja!","¡A "+petN+" le cayó "+unlock.item+" del cielo!",petN+" derribó "+unlock.item+" de la mesa 😸"],
+          bird:[petN+" trajo "+unlock.item+" volando!","¡"+petN+" lo encontró en su nido: "+unlock.item+"!",petN+" aterrizó con "+unlock.item+" en el pico!"],
+          sheep:[petN+" encontró "+unlock.item+" entre la lana!","¡"+petN+" beeeeó y apareció "+unlock.item+"!",petN+" rodó por el pasto y encontró "+unlock.item+"!"],
+          bear:[petN+" olfateó "+unlock.item+" en el bosque!","¡"+petN+" gruñó y apareció "+unlock.item+"!",petN+" atrapó "+unlock.item+" con sus garras!"],
+          plant:[petN+" brotó y apareció "+unlock.item+"!","¡"+petN+" floreció y trajo "+unlock.item+"!",petN+" creció hacia "+unlock.item+"!"],
+          hamster:[petN+" escondió "+unlock.item+" en sus cachetes!","¡"+petN+" encontró "+unlock.item+" corriendo en su rueda!",petN+" excavó y desenterró "+unlock.item+"!"],
+          penguin:[petN+" se deslizó y atrapó "+unlock.item+"!","¡"+petN+" buceó y trajo "+unlock.item+"!",petN+" patinó hasta "+unlock.item+"!"],
+          dragon:[petN+" escupió fuego y apareció "+unlock.item+"!","¡"+petN+" voló y trajo "+unlock.item+"!",petN+" protegía "+unlock.item+" en su cueva!"],
+          unicorn:[petN+" brilló y materializó "+unlock.item+"!","¡"+petN+" galopó sobre un arcoíris y trajo "+unlock.item+"!","La magia de "+petN+" creó "+unlock.item+"!"],
+          cow:[petN+" descubrió "+unlock.item+" en el pasto!","¡"+petN+" mugió y apareció "+unlock.item+"!",petN+" masticó algo y era… "+unlock.item+"!"]
+        };
+        var skillMsgs={
+          dog:["¡"+petN+" aprendió a "+unlock.item+"!","¡GUAU! "+petN+" desbloqueó: "+unlock.item],
+          cat:["¡"+petN+" dominó: "+unlock.item+"!","¡MIAU! "+petN+" aprendió: "+unlock.item],
+          bird:["¡"+petN+" aprendió a "+unlock.item+"!","¡PÍO! "+petN+" desbloqueó: "+unlock.item],
+          sheep:["¡"+petN+" aprendió a "+unlock.item+"!","¡BEE! "+petN+" desbloqueó: "+unlock.item],
+          bear:["¡"+petN+" aprendió a "+unlock.item+"!","¡GRRR! "+petN+" desbloqueó: "+unlock.item],
+          plant:["¡"+petN+" aprendió a "+unlock.item+"!","¡FLORECER! "+petN+" desbloqueó: "+unlock.item],
+          hamster:["¡"+petN+" aprendió a "+unlock.item+"!","¡SQUIK! "+petN+" desbloqueó: "+unlock.item],
+          penguin:["¡"+petN+" aprendió a "+unlock.item+"!","¡HONK! "+petN+" desbloqueó: "+unlock.item],
+          dragon:["¡"+petN+" aprendió a "+unlock.item+"!","¡ROAR! "+petN+" desbloqueó: "+unlock.item],
+          unicorn:["¡"+petN+" aprendió a "+unlock.item+"!","¡BRILLO! "+petN+" desbloqueó: "+unlock.item],
+          cow:["¡"+petN+" aprendió a "+unlock.item+"!","¡MUU! "+petN+" desbloqueó: "+unlock.item]
+        };
+        var msgs=unlock.type==="accessory"?(accMsgs[S.petType]||accMsgs.dog):(unlock.type==="color"?["¡"+petN+" ahora brilla en "+unlock.item+"!","¡Un destello mágico tiñó a "+petN+" de "+unlock.item+"!","¡"+petN+" desbloqueó un nuevo color: "+unlock.item+"!"]:(skillMsgs[S.petType]||skillMsgs.dog));
+        toast(msgs[Math.floor(Math.random()*msgs.length)],"gold");
+        if(unlock.type==="skill"&&SKILL_ANIMS[unlock.item]){setTimeout(function(){performSkillAnim(unlock.item);},700);}
+      renderPetAccessories();renderPetSkills();renderPetColors();applyPetColorFilter();renderPetEnv();
+    },1800);
+  }
+}
+
+
+// ---- Edit tasks & subtasks ----
+var editCtx=null;
+function openEditModal(ctx,current,label){
+  editCtx=ctx;$("editLabel").textContent=label;$("editInput").value=current;
+  $("editModal").classList.add("open");setTimeout(function(){$("editInput").focus();},50);
+}
+function saveEdit(){
+  if(!editCtx)return;
+  var v=$("editInput").value.trim();
+  if(editCtx.type==="amount"){
+    var t2=S.tasks.find(function(x){return x.id===editCtx.taskId;});if(!t2){$("editModal").classList.remove("open");editCtx=null;return;}
+    t2.amount=v===""?null:Math.max(0,parseFloat(v)||0);
+    save();render();
+    $("editModal").classList.remove("open");editCtx=null;
+    return;
+  }
+  if(!v)return;
+  if(editCtx.type==="pet"){
+    if(!S.petNames)S.petNames={};
+    S.petNames[S.petType]=v;
+    save();renderPet("happy");
+    $("editModal").classList.remove("open");editCtx=null;
+    return;
+  }
+  var t=S.tasks.find(function(x){return x.id===editCtx.taskId;});if(!t)return;
+  if(editCtx.type==="task"){t.title=v;}
+  else{var s=t.steps.find(function(x){return x.id===editCtx.stepId;});if(s)s.text=v;}
+  save();render();
+  if(stepsTaskId===t.id)renderSL(t);
+  $("editModal").classList.remove("open");editCtx=null;
+}
+
+// ---- Drag to reorder subtasks ----
+function attachDrag(handle,row,t){
+  handle.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    try{handle.setPointerCapture(e.pointerId);}catch(err){}
+    row.style.opacity="0.55";
+    function onMove(ev){
+      var l=$("stepsList");
+      var rows=[].slice.call(l.children);
+      var y=ev.clientY;
+      for(var i=0;i<rows.length;i++){
+        var other=rows[i];if(other===row)continue;
+        var rect=other.getBoundingClientRect();
+        var mid=rect.top+rect.height/2;
+        var rowRect=row.getBoundingClientRect();
+        if(rowRect.top>rect.top&&y<mid){l.insertBefore(row,other);break;}
+        if(rowRect.top<rect.top&&y>mid){l.insertBefore(row,other.nextSibling);break;}
+      }
+    }
+    function onUp(){
+      try{handle.releasePointerCapture(e.pointerId);}catch(err){}
+      row.style.opacity="1";
+      handle.removeEventListener("pointermove",onMove);
+      handle.removeEventListener("pointerup",onUp);
+      handle.removeEventListener("pointercancel",onUp);
+      var l=$("stepsList");
+      var order=[].slice.call(l.children).map(function(r){return r.getAttribute("data-id");});
+      t.steps.sort(function(a,b){return order.indexOf(a.id)-order.indexOf(b.id);});
+      t._fsi=0;
+      save();renderSL(t);render();
+    }
+    handle.addEventListener("pointermove",onMove);
+    handle.addEventListener("pointerup",onUp);
+    handle.addEventListener("pointercancel",onUp);
+  });
+}
+
+
+// ---- Respaldo: exportar / importar datos ----
+function exportBackup(){
+  try{
+    var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="primer-paso-respaldo-"+today()+".json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast("💾 Respaldo descargado");
+  }catch(e){
+    toast("No se pudo descargar el respaldo");
+  }
+}
+function importBackup(file){
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var data=JSON.parse(ev.target.result);
+      if(!data||!Array.isArray(data.tasks)){toast("Ese archivo no parece un respaldo válido");return;}
+      S=Object.assign(defaults(),data);
+      S.tasks=(S.tasks||[]).map(migrate);
+      save();render();evalDl();renderPet("happy");
+      toast("📂 Respaldo restaurado con éxito");
+    }catch(e){
+      toast("No pude leer ese archivo. ¿Es un respaldo de Primer Paso?");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---- Exportar progreso a Markdown / Quarto ----
+function mdEscape(s){return String(s).replace(/\|/g,"\\|");}
+function buildProgressMarkdown(asQuarto){
+  var lv=lvFrom(S.xp||0);
+  var petLine=S.petType&&S.petNames&&S.petNames[S.petType]?(S.petNames[S.petType]+" ("+currentPetStage().name+")"):"—";
+  var td=today();
+  var monthStr=td.slice(0,7);
+  var monthTasks=S.tasks.filter(function(t){return t.completedAt&&t.completedAt.startsWith(monthStr)&&!t.skipped;});
+  var totalMin=monthTasks.reduce(function(s,t){return s+(t.duration||0);},0);
+  var totalSpent=monthTasks.reduce(function(s,t){return s+(t.amount!=null?Number(t.amount):0);},0);
+  var activeDays={};monthTasks.forEach(function(t){activeDays[t.completedAt]=true;});
+  var recentDone=S.tasks.filter(function(t){return t.completedAt;}).sort(function(a,b){return b.completedAt<a.completedAt?-1:1;}).slice(0,25);
+  var recurring=S.tasks.filter(function(t){return t.recur&&!t.done;});
+
+  var lines=[];
+  if(asQuarto){
+    lines.push("---");
+    lines.push('title: "Progreso en Primer Paso"');
+    lines.push('date: "'+td+'"');
+    lines.push('format: html');
+    lines.push('---');
+    lines.push("");
+  }
+  lines.push("# 🧠 Primer Paso — Reporte de Progreso");
+  lines.push("");
+  lines.push("_Generado el "+td+"_");
+  lines.push("");
+  lines.push("## Resumen general");
+  lines.push("");
+  lines.push("- **Nivel:** "+lvName(lv)+" ("+(S.xp||0)+" XP)");
+  lines.push("- **Racha actual:** "+streak()+" días");
+  lines.push("- **Mascota:** "+petLine);
+  lines.push("");
+  lines.push("## 📅 Resumen del mes ("+monthStr+")");
+  lines.push("");
+  lines.push("- Tareas completadas: "+monthTasks.length);
+  lines.push("- Días activos: "+Object.keys(activeDays).length);
+  lines.push("- Tiempo total invertido: "+fmtDur(totalMin));
+  if(totalSpent>0){lines.push("- **💰 Total gastado/pagado este mes: $"+totalSpent.toLocaleString("es-CL")+"**");}
+  lines.push("");
+  lines.push("## ✅ Tareas completadas recientemente");
+  lines.push("");
+  if(recentDone.length){
+    lines.push("| Fecha | Tarea | Duración | Monto | Recurrente |");
+    lines.push("|---|---|---|---|---|");
+    recentDone.forEach(function(t){
+      var amtCell=(t.amount!=null&&!t.skipped)?("$"+Number(t.amount).toLocaleString("es-CL")):(t.skipped?"no aplicó":"—");
+      lines.push("| "+t.completedAt+" | "+mdEscape(t.title)+" | "+fmtDur(t.duration||0)+" | "+amtCell+" | "+(t.recur?recurLabel(t.recur):"—")+" |");
+    });
+  }else{
+    lines.push("_Aún no hay tareas completadas._");
+  }
+  lines.push("");
+  lines.push("## 🔄 Tareas recurrentes activas");
+  lines.push("");
+  if(recurring.length){
+    lines.push("| Tarea | Frecuencia | Monto | Próxima fecha |");
+    lines.push("|---|---|---|---|");
+    recurring.forEach(function(t){
+      var amt=t.amount!=null?("$"+Number(t.amount).toLocaleString("es-CL")):"variable / sin definir";
+      lines.push("| "+mdEscape(t.title)+" | "+recurLabel(t.recur)+" | "+amt+" | "+(t.deadline||"—")+" |");
+    });
+  }else{
+    lines.push("_Sin tareas recurrentes activas._");
+  }
+  lines.push("");
+  lines.push("---");
+  lines.push("_Exportado desde Primer Paso 🧠_");
+  return lines.join("\n");
+}
+function exportProgress(asQuarto){
+  try{
+    var content=buildProgressMarkdown(asQuarto);
+    var ext=asQuarto?"qmd":"md";
+    var blob=new Blob([content],{type:"text/markdown"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="primer-paso-progreso-"+today()+"."+ext;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast("📝 Progreso exportado a ."+ext);
+  }catch(e){
+    toast("No se pudo exportar el progreso");
+  }
+}
+
+async function init(){
+  bind();S=await load();$("loadWrap").style.display="none";$("mainArea").hidden=false;
+  spawnRecurring();checkPenalties();
+  var td=today(),isNew=S.lastOpen!==td;S.lastOpen=td;save();render();
+  bindTheme();bindDurPills();bindPet();initVoice();bindVoice();
+  $("unlockOkBtn").addEventListener("click",function(){$("unlockModal").classList.remove("open");});
+  
+  renderPet("idle");renderPetSwitch();
+  if(S.theme&&S.theme!=="default")applyTheme(S.theme);
+  if(S.nightMode)applyNight(true);
+  initCal();
+  if(!S.petType){openPetModal();}
+  if(isNew)openDaily();
+  evalDl();setInterval(evalDl,DL_RECHECK);checkAlarms();setInterval(checkAlarms,30000);resetIdle();
+}
+init();
+})();
+</script>
+</body>
+</html>
